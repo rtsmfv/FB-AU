@@ -66,6 +66,33 @@
       display: none !important;
     }
 
+    /* Full Screen View for clean native screenshots */
+    body.fullscreen-view header,
+    body.fullscreen-view #pane-editor,
+    body.fullscreen-view .hide-on-fullscreen {
+      display: none !important;
+    }
+    body.fullscreen-view #pane-preview {
+      display: flex !important;
+      background: #000000 !important;
+      background-image: none !important;
+      padding: 0 !important;
+      height: 100vh !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    body.fullscreen-view #capture-frame {
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    #btn-exit-fullscreen {
+      display: none;
+    }
+    body.fullscreen-view #btn-exit-fullscreen {
+      display: inline-flex;
+    }
+
     /* Typing indicator bounce */
     @keyframes typingBounce {
       0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
@@ -116,6 +143,10 @@
       <div class="flex items-center gap-2">
         <button id="btn-reset-all" type="button" onclick="resetAllData()" title="Reset all saved data to default" class="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-rose-500/20 hover:border-rose-500/40 text-xs font-medium text-slate-300 hover:text-rose-300 transition">
           Reset
+        </button>
+        <button id="btn-fullscreen" type="button" onclick="toggleFullScreen()" class="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 flex items-center gap-1 transition">
+          <span>⛶</span>
+          <span class="hidden sm:inline">Full Screen</span>
         </button>
         <button id="btn-theme-toggle" type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-1.5 transition">
           <span id="theme-icon">☀️</span>
@@ -329,7 +360,10 @@
         <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Messages List</h2>
-            <button type="button" onclick="clearAllMessages()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Clear All</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="loadSampleMessages()" class="text-[11px] text-blue-400 hover:text-blue-300 font-medium">Load Sample</button>
+              <button type="button" onclick="clearAllMessages()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Clear All</button>
+            </div>
           </div>
           <div id="msg-list-editor" class="space-y-1.5 max-h-[240px] overflow-y-auto studio-scroll pr-1"></div>
         </section>
@@ -393,15 +427,20 @@
     <section id="pane-preview" class="flex-1 preview-canvas-bg p-3 sm:p-6 flex items-start justify-center overflow-y-auto studio-scroll lg:h-[calc(100vh-61px)]">
       <div class="flex flex-col items-center gap-2.5 w-full max-w-[396px] relative">
         <!-- Floating Inline Reaction Picker (double-click any Messenger bubble) -->
-        <div id="inline-react-picker" class="fixed z-50 bg-white border border-slate-200 shadow-2xl rounded-full px-2.5 py-1.5 flex items-center gap-1.5 hidden" style="left: 490px; top: 474px;"><button type="button" onclick="applyInlineReaction('like')" title="Like" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">👍</button><button type="button" onclick="applyInlineReaction('love')" title="Love" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">❤️</button><button type="button" onclick="applyInlineReaction('haha')" title="Haha" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😆</button><button type="button" onclick="applyInlineReaction('care')" title="Care" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">🤗</button><button type="button" onclick="applyInlineReaction('wow')" title="Wow" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😮</button><button type="button" onclick="applyInlineReaction('sad')" title="Sad" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😢</button><button type="button" onclick="applyInlineReaction('angry')" title="Angry" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😠</button><button type="button" onclick="applyInlineReaction('')" class="text-xs text-slate-500 hover:text-red-500 px-1 font-bold" title="Clear reaction">✕</button></div>
+        <div id="inline-react-picker" class="fixed z-50 bg-white border border-slate-200 shadow-2xl rounded-full px-2.5 py-1.5 flex items-center gap-1.5 hidden"></div>
 
         <!-- Export Capture Container -->
-        <div id="capture-frame" class="ios-font w-[390px] max-w-full rounded-[40px] overflow-hidden shadow-2xl border border-slate-700/60 bg-white"><div style="background:#FFFFFF; color:#050505;"><div class="flex items-center justify-between px-6 pt-3 pb-1.5 select-none" style="color:#000000;"><span contenteditable="true" onblur="state.statusBar.time=this.innerText.trim(); document.getElementById('input-sb-time').value=state.statusBar.time;" class="editable-inline text-[15px] font-semibold tracking-tight leading-none">9:03</span><div class="flex items-center gap-[6px]"><svg width="17" height="11" viewBox="0 0 17 11" fill="#000000"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 12" fill="#000000"><path d="M8 9.2a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6zm-3.2-2.1a.7.7 0 00.98 0 3.2 3.2 0 014.44 0 .7.7 0 00.98-.98 4.6 4.6 0 00-6.4 0 .7.7 0 000 .98zm-2.8-2.8a.7.7 0 00.98 0 7.2 7.2 0 0110.04 0 .7.7 0 00.98-.98 8.6 8.6 0 00-12 0 .7.7 0 000 .98z"></path></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.7" y="0.7" width="22" height="10.6" rx="3" stroke="#000000" stroke-opacity="0.45" stroke-width="1"></rect><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.6" fill="#000000"></rect><path d="M24 4v4a1.5 1.5 0 000-4z" fill="#000000" fill-opacity="0.45"></path></svg></div></div><div class="flex items-center justify-between px-2 py-2 border-b" style="border-color:#F0F0F0;"><div class="flex items-center gap-1 min-w-0"><div class="relative flex items-center shrink-0" style="color:#0084FF;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span contenteditable="true" onblur="state.msg.unreadCount=this.innerText.trim(); document.getElementById('msg-input-unread').value=state.msg.unreadCount;" class="editable-inline -ml-2.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold text-white leading-none" style="background:#0084FF;">3</span></div><div class="relative w-[36px] h-[36px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[36px] h-[36px] rounded-full object-cover"><span class="absolute bottom-0 right-0 w-[11px] h-[11px] rounded-full border-2" style="background:#31A24C; border-color:#FFFFFF;"></span></div><div class="min-w-0 ml-1"><div contenteditable="true" onblur="state.msg.chatName=this.innerText.trim(); document.getElementById('msg-input-name').value=state.msg.chatName;" class="editable-inline truncate text-[16px] font-bold leading-tight" style="letter-spacing:-0.015em; color:#050505;">Alex Rivera</div><div contenteditable="true" onblur="state.msg.status=this.innerText.trim(); document.getElementById('msg-input-status').value=state.msg.status;" class="editable-inline truncate text-[12.5px] leading-tight" style="color:#8E8E93;">Active now</div></div></div><div class="flex items-center gap-4 pr-1.5 shrink-0" style="color:#0084FF;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0084FF"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.045 15.045 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1.01A11.36 11.36 0 018.59 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.62c0-.55-.45-1-.99-1z"></path></svg><svg width="23" height="23" viewBox="0 0 24 24" fill="#0084FF"><rect x="2" y="6" width="13.5" height="12" rx="3.2"></rect><path d="M16.5 10.2l4.1-2.55A1.1 1.1 0 0122.3 8.6v6.8a1.1 1.1 0 01-1.7.95L16.5 13.8V10.2z"></path></svg></div></div><div class="px-3 py-3 min-h-[420px] flex flex-col justify-end"><div class="flex flex-col items-end " style="margin-top:0px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 1)"><div contenteditable="true" onblur="updateMsgText(1, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px 18px 4px 18px; font-size:15.5px; line-height:1.3;">hey are you free later?</div></div></div><div class="flex flex-col items-end " style="margin-top:2px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 2)"><div contenteditable="true" onblur="updateMsgText(2, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px 4px 18px 18px; font-size:15.5px; line-height:1.3;">forgot to ask earlier lol</div></div></div><div class="flex items-end gap-2 " style="margin-top:12px;"><div class="w-[28px] h-[28px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover"></div><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 3)"><div contenteditable="true" onblur="updateMsgText(3, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:#F0F0F0; color:#050505; border-radius:18px; font-size:15.5px; line-height:1.3;">yeah around 6 maybe, why?</div></div></div><div class="flex flex-col items-end " style="margin-top:12px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 4)"><div contenteditable="true" onblur="updateMsgText(4, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px; font-size:15.5px; line-height:1.3;">coffee near the station?</div></div></div><div class="flex items-end gap-2 mb-3" style="margin-top:12px;"><div class="w-[28px] h-[28px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover"></div><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 5)"><div contenteditable="true" onblur="updateMsgText(5, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:#F0F0F0; color:#050505; border-radius:18px; font-size:15.5px; line-height:1.3;">bet, see you then</div><button type="button" onclick="openInlineReactPicker(event, 5)" class="absolute -bottom-2.5 right-1.5 w-[22px] h-[22px] rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:#FFFFFF; border-color:#FFFFFF; font-size:13px; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😆</button></div></div><div class="text-center my-3"><span contenteditable="true" onblur="updateMsgText(6, this.innerText)" class="editable-inline text-[11.5px] font-medium" style="color:#8E8E93;">5:42 PM</span></div><div class="flex flex-col items-end mb-3" style="margin-top:0px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 7)"><div contenteditable="true" onblur="updateMsgText(7, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px; font-size:15.5px; line-height:1.3;">omw now!!</div><button type="button" onclick="openInlineReactPicker(event, 7)" class="absolute -bottom-2.5 left-1.5 w-[22px] h-[22px] rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:#FFFFFF; border-color:#FFFFFF; font-size:13px; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😆</button></div><div class="text-right mt-1 pr-0.5"><span contenteditable="true" onblur="state.msg.receiptText=this.innerText.trim();" class="editable-inline text-[11px]" style="color:#8E8E93;">Delivered</span></div></div><div class="flex items-end gap-2 mb-3" style="margin-top:12px;"><div class="w-[28px] h-[28px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover"></div><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 8)"><div contenteditable="true" onblur="updateMsgText(8, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:#F0F0F0; color:#050505; border-radius:18px; font-size:15.5px; line-height:1.3;">okay already inside by the window</div><button type="button" onclick="openInlineReactPicker(event, 8)" class="absolute -bottom-2.5 right-1.5 w-[22px] h-[22px] rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:#FFFFFF; border-color:#FFFFFF; font-size:13px; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">❤️</button></div></div></div><div class="flex items-center gap-2 px-3 py-2.5"><div class="flex items-center gap-2.5 shrink-0" style="color:#0084FF;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><circle cx="12" cy="12" r="10"></circle><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M9 4l-1.5 2H5a3 3 0 00-3 3v8a3 3 0 003 3h14a3 3 0 003-3V9a3 3 0 00-3-3h-2.5L15 4H9zm3 5a4 4 0 110 8 4 4 0 010-8z"></path><circle cx="12" cy="13" r="2.2" fill="#fff"></circle></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9" r="1.8" fill="#fff"></circle><path d="M5 17l4.2-4.2 3.1 3.1 2.7-2.7L19 17H5z" fill="#fff"></path></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="#0084FF"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5v3.5M9 21h6" stroke="#0084FF" stroke-width="2.1" stroke-linecap="round" fill="none"></path></svg></div><div class="flex-1 flex items-center justify-between px-3 py-1.5 rounded-full text-[15px]" style="background:#F0F2F5; color:#8E8E93;"><span contenteditable="true" class="editable-inline flex-1 pr-2">Aaad</span><span class="shrink-0 flex items-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0084FF"><circle cx="12" cy="12" r="10"></circle><circle cx="9" cy="10" r="1.3" fill="#fff"></circle><circle cx="15" cy="10" r="1.3" fill="#fff"></circle><path d="M8.3 14.3a4.2 4.2 0 007.4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"></path></svg></span></div><span class="shrink-0 flex items-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M6.5 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1h2.5zm2 9h7.8c1 0 1.8-.6 2.1-1.5l1.5-4.7c.3-.9-.3-1.8-1.3-1.8H14l.7-3.6c.2-.9-.4-1.8-1.3-2l-.8-.1-4.1 5.1V20z"></path></svg></span></div><div class="flex justify-center pt-1 pb-2.5"><div class="w-[134px] h-[5px] rounded-full" style="background:#000000; opacity:0.9;"></div></div></div></div>
+        <div id="capture-frame" class="ios-font w-[390px] max-w-full rounded-[40px] overflow-hidden shadow-2xl border border-slate-700/60 bg-white block"></div>
 
-        <p class="text-[11px] text-slate-400 text-center">Tip: Double-click any Messenger bubble to pick or clear a reaction.</p>
+        <p class="hide-on-fullscreen text-[11px] text-slate-400 text-center">Tip: Double-click any Messenger bubble to pick or clear a reaction.</p>
       </div>
     </section>
   </main>
+
+  <!-- Floating Exit Full Screen Button -->
+  <button id="btn-exit-fullscreen" type="button" onclick="toggleFullScreen()" class="fixed top-4 right-4 z-50 px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-600 shadow-lg">
+    Exit Full Screen ✕
+  </button>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-white text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-200"></div>
@@ -1058,6 +1097,19 @@
       renderPreview();
     }
 
+    function toggleFullScreenView() {
+      var active = document.body.classList.toggle('fullscreen-view');
+      var exitBtn = document.getElementById('btn-exit-fullscreen');
+      if (exitBtn) exitBtn.classList.toggle('hidden', !active);
+      hideInlineReactPicker();
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && document.body.classList.contains('fullscreen-view')) {
+        toggleFullScreenView();
+      }
+    });
+
     function setMobilePane(pane) {
       var ed = document.getElementById('pane-editor');
       var pr = document.getElementById('pane-preview');
@@ -1121,6 +1173,9 @@
       msgs.forEach(function(m, i) { if (m.sender === 'me') lastMeIdx = i; });
 
       var threadHtml = '';
+      if (msgs.length === 0 && !state.msg.isTyping) {
+        threadHtml = '<div class="hide-on-export text-center py-16 text-xs" style="color:' + textSub + ';">No messages yet — use <strong>Add Message</strong> or <strong>Load Sample</strong> on the left.</div>';
+      }
       msgs.forEach(function(m, idx) {
         if (m.sender === 'divider') {
           threadHtml += '<div class="text-center my-3">' +
@@ -1158,7 +1213,7 @@
             ? 'padding:2px 6px; min-width:22px; gap:2px;'
             : 'width:22px; height:22px; padding:0;';
           var countHtml = hasCount ? '<span style="font-size:11px; font-weight:600; line-height:1; color:' + (isDark ? '#E4E6EB' : '#65676B') + ';">' + rCount + '</span>' : '';
-          reactBadge = '<button type="button" onclick="openInlineReactPicker(event, ' + m.id + ')" class="absolute -bottom-3 ' + badgePos + ' rounded-full flex items-center justify-center shadow-sm border-2 cursor-pointer z-10" style="' + badgeStyle + ' background:' + (isDark ? '#262629' : '#FFFFFF') + '; border-color:' + bg + '; font-size:13px; line-height:1; font-family:\'Apple Color Emoji\', \'Segoe UI Emoji\', \'Noto Color Emoji\', sans-serif;">' +
+          reactBadge = '<button type="button" onclick="openInlineReactPicker(event, ' + m.id + ')" class="react-badge-export absolute -bottom-3 ' + badgePos + ' rounded-full flex items-center justify-center shadow-sm border-2 cursor-pointer z-10" style="' + badgeStyle + ' background:' + (isDark ? '#262629' : '#FFFFFF') + '; border-color:' + bg + '; font-size:13px; line-height:1; font-family:\'Apple Color Emoji\', \'Segoe UI Emoji\', \'Noto Color Emoji\', sans-serif;">' +
             '<span style="display:inline-block; line-height:1;">' + getReactionEmoji(m.reaction) + '</span>' +
             countHtml +
             '</button>';
@@ -1174,7 +1229,7 @@
         if (isMe) {
           threadHtml += '<div class="flex flex-col items-end ' + (m.reaction ? 'mb-3.5' : '') + '" style="margin-top:' + mt + ';">' +
             '<div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, ' + m.id + ')">' +
-              '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline break-words text-white" style="background:' + accent + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.25; padding:8px 14px;">' + escapeHtml(m.text) + '</div>' +
+              '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="msg-bubble editable-inline break-words text-white" style="background:' + accent + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.25; padding:8px 14px;">' + escapeHtml(m.text) + '</div>' +
               reactBadge +
             '</div>' +
             receiptHtml +
@@ -1196,7 +1251,7 @@
             '<div class="max-w-[76%] flex flex-col items-start">' +
               senderNameHtml +
               '<div class="relative" ondblclick="openInlineReactPicker(event, ' + m.id + ')">' +
-                '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline break-words" style="background:' + receivedBg + '; color:' + receivedText + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.25; padding:8px 14px;">' + escapeHtml(m.text) + '</div>' +
+                '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="msg-bubble editable-inline break-words" style="background:' + receivedBg + '; color:' + receivedText + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.25; padding:8px 14px;">' + escapeHtml(m.text) + '</div>' +
                 reactBadge +
               '</div>' +
             '</div>' +
@@ -1216,7 +1271,7 @@
       }
 
       var unreadHtml = state.msg.unreadCount
-        ? '<span contenteditable="true" onblur="state.msg.unreadCount=this.innerText.trim(); document.getElementById(\'msg-input-unread\').value=state.msg.unreadCount;" class="editable-inline -ml-2.5 rounded-full text-[11px] font-bold text-white inline-flex items-center justify-center" style="background:' + accent + '; min-width:18px; height:18px; padding:0 5px; line-height:1;">' + escapeHtml(state.msg.unreadCount) + '</span>'
+        ? '<span contenteditable="true" onblur="state.msg.unreadCount=this.innerText.trim(); document.getElementById(\'msg-input-unread\').value=state.msg.unreadCount;" class="unread-badge-export editable-inline -ml-2.5 rounded-full text-[11px] font-bold text-white inline-flex items-center justify-center" style="background:' + accent + '; min-width:18px; height:18px; padding:0 5px; line-height:1;">' + escapeHtml(state.msg.unreadCount) + '</span>'
         : '';
 
       var onlineDotHtml = state.msg.isOnline
@@ -1246,8 +1301,8 @@
               onlineDotHtml +
             '</div>' +
             '<div class="min-w-0 ml-1">' +
-              '<div contenteditable="true" onblur="state.msg.chatName=this.innerText.trim(); document.getElementById(\'msg-input-name\').value=state.msg.chatName;" class="editable-inline text-[16px] font-bold" style="letter-spacing:-0.015em; color:' + textMain + '; line-height:1.35;">' + escapeHtml(state.msg.chatName) + '</div>' +
-              '<div contenteditable="true" onblur="state.msg.status=this.innerText.trim(); document.getElementById(\'msg-input-status\').value=state.msg.status;" class="editable-inline text-[12.5px]" style="color:' + textSub + '; line-height:1.35;">' + escapeHtml(state.msg.status) + '</div>' +
+              '<div contenteditable="true" onblur="state.msg.chatName=this.innerText.trim(); document.getElementById(\'msg-input-name\').value=state.msg.chatName;" class="header-text-export editable-inline text-[16px] font-bold" style="letter-spacing:-0.015em; color:' + textMain + '; line-height:1.35;">' + escapeHtml(state.msg.chatName) + '</div>' +
+              '<div contenteditable="true" onblur="state.msg.status=this.innerText.trim(); document.getElementById(\'msg-input-status\').value=state.msg.status;" class="header-text-export editable-inline text-[12.5px]" style="color:' + textSub + '; line-height:1.35;">' + escapeHtml(state.msg.status) + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-4 pr-1.5 shrink-0" style="color:' + accent + ';">' +
@@ -1467,11 +1522,20 @@
       showToast('All messages cleared.');
     }
 
-    function updateMsgText(id, text) {
-      var m = state.msg.messages.find(function(x) { return x.id === id; });
-      if (m) m.text = text;
+    function loadSampleMessages() {
+      state.msg.messages = [
+        { id: 1, sender: 'me', text: 'hey are you free later?', reaction: '', reactionCount: '' },
+        { id: 2, sender: 'me', text: 'forgot to ask earlier lol', reaction: '', reactionCount: '' },
+        { id: 3, sender: 'other', text: 'yeah around 6 maybe, why?', reaction: '', reactionCount: '' },
+        { id: 4, sender: 'me', text: 'coffee near the station?', reaction: '', reactionCount: '' },
+        { id: 5, sender: 'other', text: 'bet, see you then', reaction: 'haha', reactionCount: '' },
+        { id: 6, sender: 'divider', text: '5:42 PM', reaction: '', reactionCount: '' },
+        { id: 7, sender: 'me', text: 'omw now!!', reaction: '', reactionCount: '' },
+        { id: 8, sender: 'other', text: 'okay already inside by the window', reaction: 'love', reactionCount: '' }
+      ];
       renderMsgListEditor();
-      saveAppState();
+      renderPreview();
+      showToast('Sample chat loaded!');
     }
 
     function updateMsgReactCount(id, val) {
@@ -1673,10 +1737,24 @@
     // =========================================================================
     // RENDER & EXPORT
     // =========================================================================
+    function toggleFullScreen() {
+      document.body.classList.toggle('fullscreen-view');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && document.body.classList.contains('fullscreen-view')) {
+        toggleFullScreen();
+      }
+    });
+
     function renderPreview() {
       var frame = document.getElementById('capture-frame');
       if (!frame) return;
-      frame.innerHTML = state.mode === 'msg' ? renderMessenger() : renderFacebook();
+      try {
+        frame.innerHTML = state.mode === 'msg' ? renderMessenger() : renderFacebook();
+      } catch (err) {
+        frame.innerHTML = '<div class="p-6 text-center text-sm text-rose-600 bg-white">Render error: ' + escapeHtml(err.message) + '</div>';
+      }
       saveAppState();
     }
 
@@ -1729,40 +1807,47 @@
     // INIT
     // =========================================================================
     function init() {
-      loadCustomAssets();
-      loadAppState();
-      document.getElementById('input-sb-time').value = state.statusBar.time;
-      document.getElementById('input-sb-network').value = state.statusBar.network;
-      document.getElementById('input-sb-battery').value = state.statusBar.battery;
-      document.getElementById('toggle-statusbar').checked = state.statusBar.show;
-      document.getElementById('input-wifi-size').value = state.iconSizes.wifi;
-      document.getElementById('wifi-size-val').textContent = state.iconSizes.wifi + 'px';
-      document.getElementById('input-battery-size').value = state.iconSizes.battery;
-      document.getElementById('battery-size-val').textContent = state.iconSizes.battery + 'px';
-      document.getElementById('msg-input-name').value = state.msg.chatName;
-      document.getElementById('msg-input-status').value = state.msg.status;
-      document.getElementById('msg-input-unread').value = state.msg.unreadCount;
-      document.getElementById('msg-input-online').checked = state.msg.isOnline;
-      document.getElementById('msg-input-typing').checked = state.msg.isTyping;
-      document.getElementById('msg-input-group').checked = !!state.msg.isGroup;
-      document.getElementById('msg-input-receipt').value = state.msg.receiptText;
-      document.getElementById('fb-input-time').value = state.fb.timestamp;
-      document.getElementById('fb-input-privacy').value = state.fb.privacy;
-      document.getElementById('fb-input-follow').checked = !!state.fb.showFollow;
-      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '🌙' : '☀️';
-      document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Dark Mode' : 'Light Mode';
-      setMode(state.mode);
-      syncThumbs();
-      renderGroupEditor();
-      syncSenderDropdown();
-      renderCustomReactionSlots();
-      renderCustomMsgIconSlots();
-      renderCustomHeaderIconSlots();
-      renderCustomStatusIconSlots();
-      renderInlineReactPickerButtons();
-      renderMsgListEditor();
-      renderFbReactorsEditor();
-      renderPreview();
+      try {
+        loadCustomAssets();
+        loadAppState();
+        var setVal = function(id, val) { var el = document.getElementById(id); if (el) el.value = val; };
+        var setChk = function(id, val) { var el = document.getElementById(id); if (el) el.checked = !!val; };
+        setVal('input-sb-time', state.statusBar.time);
+        setVal('input-sb-network', state.statusBar.network);
+        setVal('input-sb-battery', state.statusBar.battery);
+        setChk('toggle-statusbar', state.statusBar.show);
+        setVal('input-wifi-size', state.iconSizes.wifi);
+        var ws = document.getElementById('wifi-size-val'); if (ws) ws.textContent = state.iconSizes.wifi + 'px';
+        setVal('input-battery-size', state.iconSizes.battery);
+        var bs = document.getElementById('battery-size-val'); if (bs) bs.textContent = state.iconSizes.battery + 'px';
+        setVal('msg-input-name', state.msg.chatName);
+        setVal('msg-input-status', state.msg.status);
+        setVal('msg-input-unread', state.msg.unreadCount);
+        setChk('msg-input-online', state.msg.isOnline);
+        setChk('msg-input-typing', state.msg.isTyping);
+        setChk('msg-input-group', state.msg.isGroup);
+        setVal('msg-input-receipt', state.msg.receiptText);
+        setVal('fb-input-time', state.fb.timestamp);
+        setVal('fb-input-privacy', state.fb.privacy);
+        setChk('fb-input-follow', state.fb.showFollow);
+        var ti = document.getElementById('theme-icon'); if (ti) ti.textContent = state.theme === 'dark' ? '🌙' : '☀️';
+        var tl = document.getElementById('theme-label'); if (tl) tl.textContent = state.theme === 'dark' ? 'Dark Mode' : 'Light Mode';
+        setMode(state.mode);
+        syncThumbs();
+        renderGroupEditor();
+        syncSenderDropdown();
+        renderCustomReactionSlots();
+        renderCustomMsgIconSlots();
+        renderCustomHeaderIconSlots();
+        renderCustomStatusIconSlots();
+        renderInlineReactPickerButtons();
+        renderMsgListEditor();
+        renderFbReactorsEditor();
+        renderPreview();
+      } catch (err) {
+        showToast('Init error: ' + err.message);
+        renderPreview();
+      }
     }
 
     if (document.readyState === 'loading') {
