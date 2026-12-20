@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SocMed AU Studio — iOS Messenger &amp; Facebook</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for crisp 2x PNG export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <!-- Inter font for Studio UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Authentic iOS SF Pro font stack for the captured phone frame */
+    .ios-font {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Custom scrollbars for the editor sidebar */
+    .studio-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .studio-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+
+    /* Studio preview backdrop */
+    .preview-canvas-bg {
+      background-color: #0f172a;
+      background-image: radial-gradient(#1e293b 0.9px, transparent 0.9px);
+      background-size: 16px 16px;
+    }
+
+    /* Direct inline editing cue (hidden automatically during PNG export) */
+    .editable-inline {
+      outline: 1.5px dashed transparent;
+      outline-offset: 2px;
+      border-radius: 4px;
+      transition: outline-color 0.15s ease;
+      cursor: text;
+    }
+    .editable-inline:hover {
+      outline-color: rgba(0, 132, 255, 0.5);
+    }
+    .editable-inline:focus {
+      outline-color: rgba(0, 132, 255, 0.95);
+      outline-style: solid;
+    }
+    body.exporting .editable-inline {
+      outline: none !important;
+      background-color: transparent !important;
+    }
+    body.exporting .hide-on-export {
+      display: none !important;
+    }
+
+    /* Typing indicator bounce */
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot {
+      animation: typingBounce 1.3s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.top-0{top:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.-bottom-2\.5{bottom:-0.625rem}.bottom-0{bottom:0px}.right-0{right:0px}.right-1\.5{right:0.375rem}.left-1\.5{left:0.375rem}.z-40{z-index:40}.z-50{z-index:50}.z-10{z-index:10}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.mt-2\.5{margin-top:0.625rem}.mb-1{margin-bottom:0.25rem}.-ml-2\.5{margin-left:-0.625rem}.mb-3{margin-bottom:0.75rem}.ml-1{margin-left:0.25rem}.mt-1{margin-top:0.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-8{height:2rem}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-\[11px\]{height:11px}.h-\[22px\]{height:22px}.h-\[28px\]{height:28px}.h-\[36px\]{height:36px}.h-\[5px\]{height:5px}.max-h-\[220px\]{max-height:220px}.max-h-\[240px\]{max-height:240px}.min-h-screen{min-height:100vh}.min-h-\[420px\]{min-height:420px}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-8{width:2rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-\[390px\]{width:390px}.w-full{width:100%}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-\[11px\]{width:11px}.w-\[134px\]{width:134px}.w-\[22px\]{width:22px}.w-\[28px\]{width:28px}.w-\[36px\]{width:36px}.min-w-0{min-width:0px}.max-w-\[1600px\]{max-width:1600px}.max-w-\[396px\]{max-width:396px}.max-w-full{max-width:100%}.max-w-\[76\%\]{max-width:76%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-4{gap:1rem}.gap-\[6px\]{gap:6px}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[40px\]{border-radius:40px}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-r{border-right-width:1px}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-blue-500\/30{border-color:rgb(59 130 246 / 0.3)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.bg-\[\#0084FF\]{--tw-bg-opacity:1;background-color:rgb(0 132 255 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-\[\#1877F2\]{--tw-bg-opacity:1;background-color:rgb(24 119 242 / var(--tw-bg-opacity, 1))}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-blue-600\/30{background-color:rgb(37 99 235 / 0.3)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800\/60{background-color:rgb(30 41 59 / 0.6)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-\[\#0084FF\]{--tw-gradient-from:#0084FF var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 132 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-\[7px\]{padding-top:7px;padding-bottom:7px}.pt-2{padding-top:0.5rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2\.5{padding-bottom:0.625rem}.pr-0\.5{padding-right:0.125rem}.pr-1\.5{padding-right:0.375rem}.pr-2{padding-right:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[12\.5px\]{font-size:12.5px}.text-\[15px\]{font-size:15px}.text-\[16px\]{font-size:16px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#0084FF\]{--tw-text-opacity:1;color:rgb(0 132 255 / var(--tw-text-opacity, 1))}.text-\[\#1877F2\]{--tw-text-opacity:1;color:rgb(24 119 242 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.accent-blue-500{accent-color:#3b82f6}.accent-green-500{accent-color:#22c55e}.opacity-0{opacity:0}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:scale-125:hover{--tw-scale-x:1.25;--tw-scale-y:1.25;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-blue-400:hover{--tw-border-opacity:1;border-color:rgb(96 165 250 / var(--tw-border-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-600\/40:hover{background-color:rgb(37 99 235 / 0.4)}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500\/20:hover{background-color:rgb(244 63 94 / 0.2)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.hover\:text-red-500:hover{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:block{display:block}.lg\:hidden{display:none}.lg\:h-\[calc\(100vh-61px\)\]{height:calc(100vh - 61px)}.lg\:w-\[400px\]{width:400px}.lg\:flex-row{flex-direction:row}}@media (min-width: 1280px){.xl\:w-\[420px\]{width:420px}}</style></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- TOP STUDIO TOOLBAR -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">SocMed AU Studio</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Click any text in the preview to edit directly</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="inline-flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="btn-mode-msg" type="button" onclick="setMode('msg')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-950 text-white shadow-sm">
+          <svg class="w-3.5 h-3.5 text-[#0084FF]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.91 1.455 5.503 3.727 7.197V22l3.405-1.869c.909.252 1.871.387 2.868.387 5.523 0 10-4.145 10-9.26C22 6.145 17.523 2 12 2zm.993 12.467l-2.548-2.717-4.97 2.717 5.467-5.803 2.61 2.717 4.908-2.717-5.467 5.803z"></path>
+          </svg>
+          <span>Messenger</span>
+        </button>
+        <button id="btn-mode-fb" type="button" onclick="setMode('fb')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"></path>
+          </svg>
+          <span>Facebook</span>
+        </button>
+      </div>
+
+      <!-- Theme & Export -->
+      <div class="flex items-center gap-2">
+        <button id="btn-theme-toggle" type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-1.5 transition">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label" class="hidden sm:inline">Light Mode</span>
+        </button>
+        <button id="btn-export" type="button" onclick="exportPNG()" class="px-3.5 py-1.5 rounded-xl bg-[#0084FF] hover:bg-blue-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span>Export PNG</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Pane Switcher -->
+    <div class="lg:hidden mt-2.5 pt-2 border-t border-slate-800 flex gap-2">
+      <button id="btn-mobile-edit" type="button" onclick="setMobilePane('edit')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 transition">
+        Controls
+      </button>
+      <button id="btn-mobile-preview" type="button" onclick="setMobilePane('preview')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#0084FF] text-white transition">
+        Live Preview
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto overflow-hidden">
+
+    <!-- LEFT SIDEBAR CONTROLS -->
+    <aside id="pane-editor" class="hidden lg:block w-full lg:w-[400px] xl:w-[420px] bg-slate-900 border-r border-slate-800 overflow-y-auto studio-scroll p-4 space-y-4 lg:h-[calc(100vh-61px)]">
+
+      <!-- Clean iOS Status Bar Controls -->
+      <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">iOS Status Bar</h2>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="toggle-statusbar" checked="" onchange="state.statusBar.show = this.checked; renderPreview();" class="accent-blue-500 rounded">
+            <span>Show</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Time</label>
+            <input type="text" id="input-sb-time" value="9:03" oninput="state.statusBar.time = this.value; renderPreview();" class="w-full px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Network</label>
+            <select id="input-sb-network" onchange="state.statusBar.network = this.value; renderPreview();" class="w-full px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="wifi">Wi-Fi</option>
+              <option value="5g">5G</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Battery %</label>
+            <input type="number" id="input-sb-battery" min="0" max="100" value="84" oninput="state.statusBar.battery = Math.max(0, Math.min(100, Number(this.value) || 0)); renderPreview();" class="w-full px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Custom Icons & Reactions Upload Panel -->
+      <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl overflow-hidden">
+        <button type="button" onclick="toggleCustomPanel()" class="w-full flex items-center justify-between p-3.5 text-left hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Custom Icons &amp; Reactions</h2>
+            <span id="custom-total-badge" class="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-bold hidden">0/17</span>
+          </div>
+          <svg id="custom-panel-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+
+        <div id="custom-panel-body" class="hidden px-3.5 pb-4 pt-2 border-t border-slate-700/60 space-y-4">
+          <!-- Reaction PNGs (7 slots) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Reaction PNGs (7)</span>
+              <button type="button" onclick="resetCustomReactions()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Reset</button>
+            </div>
+            <label class="block text-center w-full px-2.5 py-1.5 rounded-xl bg-[#0084FF] hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer transition">
+              Bulk Upload Reaction PNGs
+              <input type="file" accept="image/*" multiple="" class="hidden" onchange="handleBulkReactionUpload(event)">
+            </label>
+            <div id="custom-react-slots" class="grid grid-cols-4 gap-2"><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Like PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877F2"></circle><path d="M8.5 11.5v6h-2v-6h2zm2 6h4.8c.7 0 1.3-.4 1.5-1l1.1-3.3c.2-.6-.2-1.2-.8-1.2h-3.4l.5-2.6c.1-.5-.2-1-.7-1.1l-.6-.1-3.4 3.6v5.7z" fill="#fff"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Like</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'like')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Love PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F33E58"></circle><path d="M12 17.6s-5.2-3.3-5.2-6.8c0-1.7 1.3-3 2.9-3 1 0 1.9.5 2.3 1.3.4-.8 1.3-1.3 2.3-1.3 1.6 0 2.9 1.3 2.9 3 0 3.5-5.2 6.8-5.2 6.8z" fill="#fff"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Love</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'love')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Haha PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"></circle><path d="M6.8 13.2h10.4c-.3 3-2.5 5.1-5.2 5.1s-4.9-2.1-5.2-5.1z" fill="#4B2E1E"></path><path d="M8.6 16.5c.9-.8 2.1-1.2 3.4-1.2s2.5.4 3.4 1.2c-.9 1.1-2.1 1.8-3.4 1.8s-2.5-.7-3.4-1.8z" fill="#F33E58"></path><path d="M7.5 10.2l2.1-1.1-2.1-1.1M16.5 10.2l-2.1-1.1 2.1-1.1" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Haha</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'haha')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Care PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"></circle><circle cx="9" cy="10" r="1.2" fill="#4B2E1E"></circle><circle cx="15" cy="10" r="1.2" fill="#4B2E1E"></circle><path d="M12 18.2s-3.6-2.2-3.6-4.5c0-1.1.9-2 2-2 .7 0 1.3.4 1.6.9.3-.5.9-.9 1.6-.9 1.1 0 2 .9 2 2 0 2.3-3.6 4.5-3.6 4.5z" fill="#F33E58"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Care</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'care')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Wow PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"></circle><circle cx="9" cy="10.2" r="1.3" fill="#4B2E1E"></circle><circle cx="15" cy="10.2" r="1.3" fill="#4B2E1E"></circle><ellipse cx="12" cy="15.2" rx="2.3" ry="3" fill="#4B2E1E"></ellipse></svg></div><span class="text-[10px] font-medium text-slate-300">Wow</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'wow')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Sad PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"></circle><circle cx="9" cy="10.5" r="1.3" fill="#4B2E1E"></circle><circle cx="15" cy="10.5" r="1.3" fill="#4B2E1E"></circle><path d="M8.8 16c.9-1.2 2-1.7 3.2-1.7s2.3.5 3.2 1.7" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round" fill="none"></path><path d="M7.5 13.5c0 1.4-1.3 2.5-1.3 2.5s-1.3-1.1-1.3-2.5a1.3 1.3 0 012.6 0z" fill="#4FC3F7"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Sad</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'sad')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Angry PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#E9710F"></circle><path d="M7.2 9.2l3.4 1.3M16.8 9.2l-3.4 1.3" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round"></path><circle cx="9.2" cy="11.6" r="1.1" fill="#4B2E1E"></circle><circle cx="14.8" cy="11.6" r="1.1" fill="#4B2E1E"></circle><path d="M9 16c.9-.9 1.9-1.3 3-1.3s2.1.4 3 1.3" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Angry</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, 'angry')"></label></div>
+          </div>
+
+          <!-- Messenger Composer Icon PNGs (6 slots) -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-700/60">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Messenger Icons (6)</span>
+              <button type="button" onclick="resetCustomMsgIcons()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Reset</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input type="checkbox" id="toggle-multiply-icons" onchange="state.msgIconMultiply = this.checked; renderPreview();" class="accent-blue-500 rounded">
+              <span>Blend white bg (multiply mode)</span>
+            </label>
+            <div id="custom-msgicon-slots" class="grid grid-cols-3 gap-2"><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Plus PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><circle cx="12" cy="12" r="10"></circle><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Plus</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, 'plus')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Camera PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M9 4l-1.5 2H5a3 3 0 00-3 3v8a3 3 0 003 3h14a3 3 0 003-3V9a3 3 0 00-3-3h-2.5L15 4H9zm3 5a4 4 0 110 8 4 4 0 010-8z"></path><circle cx="12" cy="13" r="2.2" fill="#fff"></circle></svg></div><span class="text-[10px] font-medium text-slate-300">Camera</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, 'camera')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Gallery PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9" r="1.8" fill="#fff"></circle><path d="M5 17l4.2-4.2 3.1 3.1 2.7-2.7L19 17H5z" fill="#fff"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Gallery</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, 'gallery')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Mic PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5v3.5M9 21h6" stroke="#0084FF" stroke-width="2.1" stroke-linecap="round" fill="none"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Mic</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, 'mic')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Smiley PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><circle cx="12" cy="12" r="10"></circle><circle cx="9" cy="10" r="1.3" fill="#fff"></circle><circle cx="15" cy="10" r="1.3" fill="#fff"></circle><path d="M8.3 14.3a4.2 4.2 0 007.4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Smiley</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, 'smiley')"></label><label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload Like PNG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M6.5 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1h2.5zm2 9h7.8c1 0 1.8-.6 2.1-1.5l1.5-4.7c.3-.9-.3-1.8-1.3-1.8H14l.7-3.6c.2-.9-.4-1.8-1.3-2l-.8-.1-4.1 5.1V20z"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Like</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, 'thumbsup')"></label></div>
+          </div>
+
+          <!-- Messenger Header Icons (2 slots: call, videocall) -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-700/60">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Messenger Header Icons (2)</span>
+              <button type="button" onclick="resetCustomHeaderIcons()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Reset</button>
+            </div>
+            <div id="custom-headericon-slots" class="grid grid-cols-2 gap-2"><div class="relative flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 transition"><label class="flex flex-col items-center justify-center gap-1 w-full cursor-pointer" title="Upload Call PNG/SVG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.045 15.045 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1.01A11.36 11.36 0 018.59 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.62c0-.55-.45-1-.99-1z"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Call</span><input type="file" accept="image/*,.svg" class="hidden" onchange="handleSingleHeaderIconUpload(event, 'call')"></label></div><div class="relative flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 transition"><label class="flex flex-col items-center justify-center gap-1 w-full cursor-pointer" title="Upload Video Call PNG/SVG"><div class="w-7 h-7 flex items-center justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><rect x="2" y="6" width="13.5" height="12" rx="3.2"></rect><path d="M16.5 10.2l4.1-2.55A1.1 1.1 0 0122.3 8.6v6.8a1.1 1.1 0 01-1.7.95L16.5 13.8V10.2z"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Video Call</span><input type="file" accept="image/*,.svg" class="hidden" onchange="handleSingleHeaderIconUpload(event, 'videocall')"></label></div></div>
+          </div>
+
+          <!-- iOS Status Bar Icons (2 slots: wifi, battery) -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-700/60">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">iOS Status Bar Icons (2)</span>
+              <button type="button" onclick="resetCustomStatusIcons()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Reset</button>
+            </div>
+            <div id="custom-statusicon-slots" class="grid grid-cols-2 gap-2"><div class="relative flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 transition"><label class="flex flex-col items-center justify-center gap-1 w-full cursor-pointer" title="Upload Wi-Fi PNG/SVG"><div class="w-8 h-7 flex items-center justify-center"><svg width="16" height="11" viewBox="0 0 16 12" fill="#FFFFFF"><path d="M8 9.2a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6zm-3.2-2.1a.7.7 0 00.98 0 3.2 3.2 0 014.44 0 .7.7 0 00.98-.98 4.6 4.6 0 00-6.4 0 .7.7 0 000 .98zm-2.8-2.8a.7.7 0 00.98 0 7.2 7.2 0 0110.04 0 .7.7 0 00.98-.98 8.6 8.6 0 00-12 0 .7.7 0 000 .98z"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Wi-Fi</span><input type="file" accept="image/*,.svg" class="hidden" onchange="handleSingleStatusIconUpload(event, 'wifi')"></label></div><div class="relative flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 transition"><label class="flex flex-col items-center justify-center gap-1 w-full cursor-pointer" title="Upload Battery PNG/SVG"><div class="w-8 h-7 flex items-center justify-center"><svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.7" y="0.7" width="22" height="10.6" rx="3" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1"></rect><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.6" fill="#FFFFFF"></rect><path d="M24 4v4a1.5 1.5 0 000-4z" fill="#FFFFFF" fill-opacity="0.45"></path></svg></div><span class="text-[10px] font-medium text-slate-300">Battery</span><input type="file" accept="image/*,.svg" class="hidden" onchange="handleSingleStatusIconUpload(event, 'battery')"></label></div></div>
+            <!-- Icon Size Sliders -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="flex items-center justify-between text-[10px] font-medium text-slate-400 mb-1">
+                  <span>Wi-Fi Size</span>
+                  <span id="wifi-size-val" class="text-slate-200">12px</span>
+                </label>
+                <input type="range" id="input-wifi-size" min="8" max="28" value="12" oninput="state.iconSizes.wifi = Number(this.value); document.getElementById('wifi-size-val').textContent = this.value + 'px'; renderPreview();" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+              </div>
+              <div>
+                <label class="flex items-center justify-between text-[10px] font-medium text-slate-400 mb-1">
+                  <span>Battery Size</span>
+                  <span id="battery-size-val" class="text-slate-200">13px</span>
+                </label>
+                <input type="range" id="input-battery-size" min="8" max="28" value="13" oninput="state.iconSizes.battery = Number(this.value); document.getElementById('battery-size-val').textContent = this.value + 'px'; renderPreview();" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MESSENGER CONTROLS -->
+      <div id="editor-msg" class="space-y-4">
+        <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Messenger Header</h2>
+          <div class="flex items-center gap-3">
+            <img id="msg-header-avatar-thumb" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-11 h-11 rounded-full object-cover border border-slate-600">
+            <div class="flex-1">
+              <label class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg text-xs font-medium cursor-pointer inline-block transition">
+                Upload Avatar
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, function(url) { state.msg.otherAvatar = url; syncThumbs(); renderPreview(); })">
+              </label>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Contact Name</label>
+              <input type="text" id="msg-input-name" oninput="state.msg.chatName = this.value; renderPreview();" class="w-full px-2.5 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Status Subtitle</label>
+              <input type="text" id="msg-input-status" oninput="state.msg.status = this.value; renderPreview();" class="w-full px-2.5 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Unread Badge</label>
+              <input type="text" id="msg-input-unread" oninput="state.msg.unreadCount = this.value; renderPreview();" class="w-full px-2.5 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-300">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="msg-input-online" checked="" onchange="state.msg.isOnline = this.checked; renderPreview();" class="accent-green-500">
+              <span>Online dot</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="msg-input-typing" onchange="state.msg.isTyping = this.checked; renderPreview();" class="accent-blue-500">
+              <span>Is typing</span>
+            </label>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Receipt Status</label>
+            <select id="msg-input-receipt" onchange="state.msg.receiptText = this.value; renderPreview();" class="w-full px-2.5 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+              <option value="Delivered">Show "Delivered"</option>
+              <option value="Seen">Show "Seen"</option>
+              <option value="">Hide Receipt</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Add Message Form -->
+        <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Add Message</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="new-msg-sender" class="px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+              <option value="me">Me</option>
+              <option value="other">Them</option>
+              <option value="divider">Divider</option>
+            </select>
+            <input type="text" id="new-msg-reaction" placeholder="Emoji (😆)" class="px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white placeholder-slate-500">
+            <input type="number" id="new-msg-react-count" min="1" max="99" placeholder="Count" title="Number of reacts (for group chats)" class="px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white placeholder-slate-500">
+          </div>
+          <input type="text" id="new-msg-text" placeholder="Type message or timestamp (e.g. 9:15 PM)..." class="w-full px-2.5 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white placeholder-slate-500">
+          <button type="button" onclick="addNewMsgFromForm()" class="w-full py-2 rounded-xl bg-[#0084FF] hover:bg-blue-500 text-white text-xs font-semibold transition">+ Add to Chat</button>
+        </section>
+
+        <!-- Messages Reorder/Delete -->
+        <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Messages List</h2>
+          <div id="msg-list-editor" class="space-y-1.5 max-h-[240px] overflow-y-auto studio-scroll pr-1"><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> hey are you free later?</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(0, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(0, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(1)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> forgot to ask earlier lol</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(1, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(1, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(2)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Them:</strong> yeah around 6 maybe, why?</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(2, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(2, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(3)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> coffee near the station?</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(3, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(3, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(4)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Them:</strong> bet, see you then</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(4, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(4, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(5)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Time:</strong> 5:42 PM</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(5, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(5, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(6)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> omw now!!</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(6, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(6, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(7)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Them:</strong> okay already inside by the window</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(7, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(7, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(8)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div></div>
+        </section>
+      </div>
+
+      <!-- FACEBOOK CONTROLS -->
+      <div id="editor-fb" class="hidden space-y-4">
+        <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Reactions Drawer</h2>
+            <button id="btn-toggle-drawer" type="button" onclick="toggleFbDrawer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1877F2] text-white hover:bg-blue-600 transition">
+              Show Drawer
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Or click the overlapping reaction badges on the live post preview to toggle the drawer.</p>
+        </section>
+
+        <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Post Details</h2>
+          <div class="flex items-center gap-2.5">
+            <img id="fb-author-thumb" src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%233B5998%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EJS%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Author" class="w-10 h-10 rounded-full object-cover border border-slate-600">
+            <label class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg text-xs font-medium cursor-pointer">
+              Author Pic
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, function(url) { state.fb.authorAvatar = url; syncThumbs(); renderPreview(); })">
+            </label>
+            <label class="px-2.5 py-1.5 bg-blue-600/30 hover:bg-blue-600/40 text-blue-300 border border-blue-500/30 rounded-lg text-xs font-medium cursor-pointer">
+              Post Photo
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, function(url) { state.fb.postImage = url; renderPreview(); })">
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Time</label>
+              <input type="text" id="fb-input-time" value="1d" oninput="state.fb.timestamp = this.value; renderPreview();" class="w-full px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-400 mb-1">Privacy</label>
+              <select id="fb-input-privacy" onchange="state.fb.privacy = this.value; renderPreview();" class="w-full px-2 py-1.5 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white">
+                <option value="public">Public (Globe)</option>
+                <option value="friends">Friends</option>
+              </select>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="fb-input-follow" checked="" onchange="state.fb.showFollow = this.checked; renderPreview();" class="accent-blue-500">
+            <span>Show "· Follow"</span>
+          </label>
+        </section>
+
+        <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Reactors List</h2>
+            <button type="button" onclick="addReactor()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-semibold">+ Add Reactor</button>
+          </div>
+          <div id="fb-reactors-editor" class="space-y-1.5 max-h-[220px] overflow-y-auto studio-scroll pr-1"><div class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%236366F1%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EMC%3C%2Ftext%3E%3C%2Fsvg%3E" alt="R" class="w-6 h-6 rounded-full object-cover"><input type="text" value="Maya Chen" oninput="state.fb.reactors[0].name=this.value; renderPreview();" class="flex-1 min-w-0 px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-white"><select onchange="state.fb.reactors[0].type=this.value; renderPreview();" class="px-1 py-0.5 bg-slate-950 border border-slate-700 rounded text-[11px] text-white"><option value="haha" selected="">Haha</option><option value="like">Like</option><option value="love">Love</option><option value="care">Care</option><option value="wow">Wow</option><option value="sad">Sad</option><option value="angry">Angry</option></select></div><div class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230EA5E9%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3ELC%3C%2Ftext%3E%3C%2Fsvg%3E" alt="R" class="w-6 h-6 rounded-full object-cover"><input type="text" value="Lucas Cruz" oninput="state.fb.reactors[1].name=this.value; renderPreview();" class="flex-1 min-w-0 px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-white"><select onchange="state.fb.reactors[1].type=this.value; renderPreview();" class="px-1 py-0.5 bg-slate-950 border border-slate-700 rounded text-[11px] text-white"><option value="haha">Haha</option><option value="like" selected="">Like</option><option value="love">Love</option><option value="care">Care</option><option value="wow">Wow</option><option value="sad">Sad</option><option value="angry">Angry</option></select></div><div class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23F59E0B%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EHR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="R" class="w-6 h-6 rounded-full object-cover"><input type="text" value="Hannah Reyes" oninput="state.fb.reactors[2].name=this.value; renderPreview();" class="flex-1 min-w-0 px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-white"><select onchange="state.fb.reactors[2].type=this.value; renderPreview();" class="px-1 py-0.5 bg-slate-950 border border-slate-700 rounded text-[11px] text-white"><option value="haha">Haha</option><option value="like">Like</option><option value="love" selected="">Love</option><option value="care">Care</option><option value="wow">Wow</option><option value="sad">Sad</option><option value="angry">Angry</option></select></div></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANE: LIVE IPHONE PREVIEW (390px) -->
+    <section id="pane-preview" class="flex-1 preview-canvas-bg p-3 sm:p-6 flex items-start justify-center overflow-y-auto studio-scroll lg:h-[calc(100vh-61px)]">
+      <div class="flex flex-col items-center gap-2.5 w-full max-w-[396px] relative">
+        <!-- Floating Inline Reaction Picker (double-click any Messenger bubble) -->
+        <div id="inline-react-picker" class="fixed z-50 bg-white border border-slate-200 shadow-2xl rounded-full px-2.5 py-1.5 flex items-center gap-1.5 hidden" style="left: 490px; top: 474px;"><button type="button" onclick="applyInlineReaction('like')" title="Like" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">👍</button><button type="button" onclick="applyInlineReaction('love')" title="Love" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">❤️</button><button type="button" onclick="applyInlineReaction('haha')" title="Haha" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😆</button><button type="button" onclick="applyInlineReaction('care')" title="Care" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">🤗</button><button type="button" onclick="applyInlineReaction('wow')" title="Wow" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😮</button><button type="button" onclick="applyInlineReaction('sad')" title="Sad" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😢</button><button type="button" onclick="applyInlineReaction('angry')" title="Angry" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😠</button><button type="button" onclick="applyInlineReaction('')" class="text-xs text-slate-500 hover:text-red-500 px-1 font-bold" title="Clear reaction">✕</button></div>
+
+        <!-- Export Capture Container -->
+        <div id="capture-frame" class="ios-font w-[390px] max-w-full rounded-[40px] overflow-hidden shadow-2xl border border-slate-700/60 bg-white"><div style="background:#FFFFFF; color:#050505;"><div class="flex items-center justify-between px-6 pt-3 pb-1.5 select-none" style="color:#000000;"><span contenteditable="true" onblur="state.statusBar.time=this.innerText.trim(); document.getElementById('input-sb-time').value=state.statusBar.time;" class="editable-inline text-[15px] font-semibold tracking-tight leading-none">9:03</span><div class="flex items-center gap-[6px]"><svg width="17" height="11" viewBox="0 0 17 11" fill="#000000"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 12" fill="#000000"><path d="M8 9.2a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6zm-3.2-2.1a.7.7 0 00.98 0 3.2 3.2 0 014.44 0 .7.7 0 00.98-.98 4.6 4.6 0 00-6.4 0 .7.7 0 000 .98zm-2.8-2.8a.7.7 0 00.98 0 7.2 7.2 0 0110.04 0 .7.7 0 00.98-.98 8.6 8.6 0 00-12 0 .7.7 0 000 .98z"></path></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.7" y="0.7" width="22" height="10.6" rx="3" stroke="#000000" stroke-opacity="0.45" stroke-width="1"></rect><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.6" fill="#000000"></rect><path d="M24 4v4a1.5 1.5 0 000-4z" fill="#000000" fill-opacity="0.45"></path></svg></div></div><div class="flex items-center justify-between px-2 py-2 border-b" style="border-color:#F0F0F0;"><div class="flex items-center gap-1 min-w-0"><div class="relative flex items-center shrink-0" style="color:#0084FF;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg><span contenteditable="true" onblur="state.msg.unreadCount=this.innerText.trim(); document.getElementById('msg-input-unread').value=state.msg.unreadCount;" class="editable-inline -ml-2.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold text-white leading-none" style="background:#0084FF;">3</span></div><div class="relative w-[36px] h-[36px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[36px] h-[36px] rounded-full object-cover"><span class="absolute bottom-0 right-0 w-[11px] h-[11px] rounded-full border-2" style="background:#31A24C; border-color:#FFFFFF;"></span></div><div class="min-w-0 ml-1"><div contenteditable="true" onblur="state.msg.chatName=this.innerText.trim(); document.getElementById('msg-input-name').value=state.msg.chatName;" class="editable-inline truncate text-[16px] font-bold leading-tight" style="letter-spacing:-0.015em; color:#050505;">Alex Rivera</div><div contenteditable="true" onblur="state.msg.status=this.innerText.trim(); document.getElementById('msg-input-status').value=state.msg.status;" class="editable-inline truncate text-[12.5px] leading-tight" style="color:#8E8E93;">Active now</div></div></div><div class="flex items-center gap-4 pr-1.5 shrink-0" style="color:#0084FF;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0084FF"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.045 15.045 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1.01A11.36 11.36 0 018.59 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.62c0-.55-.45-1-.99-1z"></path></svg><svg width="23" height="23" viewBox="0 0 24 24" fill="#0084FF"><rect x="2" y="6" width="13.5" height="12" rx="3.2"></rect><path d="M16.5 10.2l4.1-2.55A1.1 1.1 0 0122.3 8.6v6.8a1.1 1.1 0 01-1.7.95L16.5 13.8V10.2z"></path></svg></div></div><div class="px-3 py-3 min-h-[420px] flex flex-col justify-end"><div class="flex flex-col items-end " style="margin-top:0px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 1)"><div contenteditable="true" onblur="updateMsgText(1, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px 18px 4px 18px; font-size:15.5px; line-height:1.3;">hey are you free later?</div></div></div><div class="flex flex-col items-end " style="margin-top:2px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 2)"><div contenteditable="true" onblur="updateMsgText(2, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px 4px 18px 18px; font-size:15.5px; line-height:1.3;">forgot to ask earlier lol</div></div></div><div class="flex items-end gap-2 " style="margin-top:12px;"><div class="w-[28px] h-[28px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover"></div><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 3)"><div contenteditable="true" onblur="updateMsgText(3, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:#F0F0F0; color:#050505; border-radius:18px; font-size:15.5px; line-height:1.3;">yeah around 6 maybe, why?</div></div></div><div class="flex flex-col items-end " style="margin-top:12px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 4)"><div contenteditable="true" onblur="updateMsgText(4, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px; font-size:15.5px; line-height:1.3;">coffee near the station?</div></div></div><div class="flex items-end gap-2 mb-3" style="margin-top:12px;"><div class="w-[28px] h-[28px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover"></div><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 5)"><div contenteditable="true" onblur="updateMsgText(5, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:#F0F0F0; color:#050505; border-radius:18px; font-size:15.5px; line-height:1.3;">bet, see you then</div><button type="button" onclick="openInlineReactPicker(event, 5)" class="absolute -bottom-2.5 right-1.5 w-[22px] h-[22px] rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:#FFFFFF; border-color:#FFFFFF; font-size:13px; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😆</button></div></div><div class="text-center my-3"><span contenteditable="true" onblur="updateMsgText(6, this.innerText)" class="editable-inline text-[11.5px] font-medium" style="color:#8E8E93;">5:42 PM</span></div><div class="flex flex-col items-end mb-3" style="margin-top:0px;"><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 7)"><div contenteditable="true" onblur="updateMsgText(7, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:#0084FF; border-radius:18px; font-size:15.5px; line-height:1.3;">omw now!!</div><button type="button" onclick="openInlineReactPicker(event, 7)" class="absolute -bottom-2.5 left-1.5 w-[22px] h-[22px] rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:#FFFFFF; border-color:#FFFFFF; font-size:13px; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">😆</button></div><div class="text-right mt-1 pr-0.5"><span contenteditable="true" onblur="state.msg.receiptText=this.innerText.trim();" class="editable-inline text-[11px]" style="color:#8E8E93;">Delivered</span></div></div><div class="flex items-end gap-2 mb-3" style="margin-top:12px;"><div class="w-[28px] h-[28px] shrink-0"><img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%230F766E%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2257%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover"></div><div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, 8)"><div contenteditable="true" onblur="updateMsgText(8, this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:#F0F0F0; color:#050505; border-radius:18px; font-size:15.5px; line-height:1.3;">okay already inside by the window</div><button type="button" onclick="openInlineReactPicker(event, 8)" class="absolute -bottom-2.5 right-1.5 w-[22px] h-[22px] rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:#FFFFFF; border-color:#FFFFFF; font-size:13px; font-family:'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;">❤️</button></div></div></div><div class="flex items-center gap-2 px-3 py-2.5"><div class="flex items-center gap-2.5 shrink-0" style="color:#0084FF;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><circle cx="12" cy="12" r="10"></circle><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M9 4l-1.5 2H5a3 3 0 00-3 3v8a3 3 0 003 3h14a3 3 0 003-3V9a3 3 0 00-3-3h-2.5L15 4H9zm3 5a4 4 0 110 8 4 4 0 010-8z"></path><circle cx="12" cy="13" r="2.2" fill="#fff"></circle></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9" r="1.8" fill="#fff"></circle><path d="M5 17l4.2-4.2 3.1 3.1 2.7-2.7L19 17H5z" fill="#fff"></path></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="#0084FF"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5v3.5M9 21h6" stroke="#0084FF" stroke-width="2.1" stroke-linecap="round" fill="none"></path></svg></div><div class="flex-1 flex items-center justify-between px-3 py-1.5 rounded-full text-[15px]" style="background:#F0F2F5; color:#8E8E93;"><span contenteditable="true" class="editable-inline flex-1 pr-2">Aaad</span><span class="shrink-0 flex items-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0084FF"><circle cx="12" cy="12" r="10"></circle><circle cx="9" cy="10" r="1.3" fill="#fff"></circle><circle cx="15" cy="10" r="1.3" fill="#fff"></circle><path d="M8.3 14.3a4.2 4.2 0 007.4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"></path></svg></span></div><span class="shrink-0 flex items-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0084FF"><path d="M6.5 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1h2.5zm2 9h7.8c1 0 1.8-.6 2.1-1.5l1.5-4.7c.3-.9-.3-1.8-1.3-1.8H14l.7-3.6c.2-.9-.4-1.8-1.3-2l-.8-.1-4.1 5.1V20z"></path></svg></span></div><div class="flex justify-center pt-1 pb-2.5"><div class="w-[134px] h-[5px] rounded-full" style="background:#000000; opacity:0.9;"></div></div></div></div>
+
+        <p class="text-[11px] text-slate-400 text-center">Tip: Double-click any Messenger bubble to pick or clear a reaction.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-white text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // DEFAULT MESSENGER HEADER & STATUS BAR SVG ICONS
+    // =========================================================================
+    var HEADER_ICON_SLOTS = [
+      { key: 'call', label: 'Call', size: 20 },
+      { key: 'videocall', label: 'Video Call', size: 23 }
+    ];
+
+    function getDefaultHeaderIconSvg(key, size, color) {
+      if (key === 'call') {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + color + '"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-2.2 2.2a15.045 15.045 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1.01A11.36 11.36 0 018.59 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.62c0-.55-.45-1-.99-1z"/></svg>';
+      }
+      // videocall
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + color + '"><rect x="2" y="6" width="13.5" height="12" rx="3.2"/><path d="M16.5 10.2l4.1-2.55A1.1 1.1 0 0122.3 8.6v6.8a1.1 1.1 0 01-1.7.95L16.5 13.8V10.2z"/></svg>';
+    }
+
+    var STATUS_ICON_SLOTS = [
+      { key: 'wifi', label: 'Wi-Fi' },
+      { key: 'battery', label: 'Battery' }
+    ];
+
+    function getDefaultStatusIconSvg(key, fg, pct) {
+      if (key === 'wifi') {
+        return '<svg width="16" height="11" viewBox="0 0 16 12" fill="' + fg + '"><path d="M8 9.2a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6zm-3.2-2.1a.7.7 0 00.98 0 3.2 3.2 0 014.44 0 .7.7 0 00.98-.98 4.6 4.6 0 00-6.4 0 .7.7 0 000 .98zm-2.8-2.8a.7.7 0 00.98 0 7.2 7.2 0 0110.04 0 .7.7 0 00.98-.98 8.6 8.6 0 00-12 0 .7.7 0 000 .98z"/></svg>';
+      }
+      var safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+      var batWidth = Math.max(1.5, Math.round((safePct / 100) * 19));
+      return '<svg width="26" height="12" viewBox="0 0 26 12" fill="none">' +
+        '<rect x="0.7" y="0.7" width="22" height="10.6" rx="3" stroke="' + fg + '" stroke-opacity="0.45" stroke-width="1"/>' +
+        '<rect x="2.2" y="2.2" width="' + batWidth + '" height="7.6" rx="1.6" fill="' + fg + '"/>' +
+        '<path d="M24 4v4a1.5 1.5 0 000-4z" fill="' + fg + '" fill-opacity="0.45"/>' +
+      '</svg>';
+    }
+
+    // =========================================================================
+    // CUSTOM ASSETS STATE (PERSISTED IN LOCALSTORAGE)
+    // =========================================================================
+    var STORAGE_REACTIONS = 'socmed_au_reactions_v2';
+    var STORAGE_MSG_ICONS = 'socmed_au_msgicons_v2';
+    var STORAGE_HEADER_ICONS = 'socmed_au_headericons_v2';
+    var STORAGE_STATUS_ICONS = 'socmed_au_statusicons_v2';
+    var customReactions = {};
+    var customMsgIcons = {};
+    var customHeaderIcons = {};
+    var customStatusIcons = {};
+
+    function loadCustomAssets() {
+      var r = safeGetStorage(STORAGE_REACTIONS);
+      if (r) {
+        try { customReactions = JSON.parse(r) || {}; } catch (e) { customReactions = {}; }
+      }
+      var m = safeGetStorage(STORAGE_MSG_ICONS);
+      if (m) {
+        try { customMsgIcons = JSON.parse(m) || {}; } catch (e) { customMsgIcons = {}; }
+      }
+      var h = safeGetStorage(STORAGE_HEADER_ICONS);
+      if (h) {
+        try { customHeaderIcons = JSON.parse(h) || {}; } catch (e) { customHeaderIcons = {}; }
+      }
+      var s = safeGetStorage(STORAGE_STATUS_ICONS);
+      if (s) {
+        try { customStatusIcons = JSON.parse(s) || {}; } catch (e) { customStatusIcons = {}; }
+      }
+    }
+
+    function renderReactionIcon(key, size) {
+      if (customReactions[key]) {
+        return '<img src="' + customReactions[key] + '" alt="' + escapeHtml(key) + '" style="width:' + size + 'px; height:' + size + 'px; object-fit:contain; border-radius:50%; display:block;" />';
+      }
+      return getDefaultReactionSvg(key, size);
+    }
+
+    function renderMsgIcon(key, size, color) {
+      if (customMsgIcons[key]) {
+        var blend = state.msgIconMultiply ? 'mix-blend-mode:multiply;' : '';
+        return '<img src="' + customMsgIcons[key] + '" alt="' + escapeHtml(key) + '" style="width:' + size + 'px; height:' + size + 'px; object-fit:contain; display:block; ' + blend + '" />';
+      }
+      return getDefaultMsgIconSvg(key, size, color);
+    }
+
+    function renderHeaderIcon(key, size, color) {
+      if (customHeaderIcons[key]) {
+        var blend = state.msgIconMultiply ? 'mix-blend-mode:multiply;' : '';
+        return '<img src="' + customHeaderIcons[key] + '" alt="' + escapeHtml(key) + '" style="width:' + size + 'px; height:' + size + 'px; object-fit:contain; display:block; ' + blend + '" />';
+      }
+      return getDefaultHeaderIconSvg(key, size, color);
+    }
+
+    function renderStatusIcon(key, fg, pct) {
+      if (customStatusIcons[key]) {
+        var blend = state.msgIconMultiply ? 'mix-blend-mode:multiply;' : '';
+        if (key === 'wifi') {
+          var wSize = (state.iconSizes && state.iconSizes.wifi) ? state.iconSizes.wifi : 12;
+          return '<img src="' + customStatusIcons.wifi + '" alt="Wi-Fi" style="height:' + wSize + 'px; width:auto; object-fit:contain; display:block; ' + blend + '" />';
+        }
+        var bSize = (state.iconSizes && state.iconSizes.battery) ? state.iconSizes.battery : 13;
+        return '<div class="relative inline-flex items-center justify-center" style="height:' + bSize + 'px;">' +
+          '<img src="' + customStatusIcons.battery + '" alt="Battery" style="height:' + bSize + 'px; width:auto; object-fit:contain; display:block; ' + blend + '" />' +
+          '<span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:' + Math.max(7, Math.round(bSize * 0.65)) + 'px; font-weight:700; color:' + fg + '; line-height:1;">' + escapeHtml(pct) + '</span>' +
+        '</div>';
+      }
+      return getDefaultStatusIconSvg(key, fg, pct);
+    }
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // UTILITY & AVATAR GENERATORS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function makeAvatar(initials, bgHex) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">' +
+        '<rect width="100" height="100" fill="' + bgHex + '"/>' +
+        '<text x="50" y="57" font-family="Arial, sans-serif" font-size="38" font-weight="bold" fill="#ffffff" text-anchor="middle">' + initials + '</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function handleImageUpload(event, callback) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        if (typeof callback === 'function') {
+          callback(e.target.result);
+        }
+        showToast('Image updated!');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // DEFAULT SVG REACTION ICONS (7)
+    // =========================================================================
+    var REACTION_TYPES = [
+      { key: 'like', label: 'Like', emoji: '👍' },
+      { key: 'love', label: 'Love', emoji: '❤️' },
+      { key: 'haha', label: 'Haha', emoji: '😆' },
+      { key: 'care', label: 'Care', emoji: '🤗' },
+      { key: 'wow', label: 'Wow', emoji: '😮' },
+      { key: 'sad', label: 'Sad', emoji: '😢' },
+      { key: 'angry', label: 'Angry', emoji: '😠' }
+    ];
+
+    function getDefaultReactionSvg(key, size) {
+      var s = size || 20;
+      if (key === 'like') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M8.5 11.5v6h-2v-6h2zm2 6h4.8c.7 0 1.3-.4 1.5-1l1.1-3.3c.2-.6-.2-1.2-.8-1.2h-3.4l.5-2.6c.1-.5-.2-1-.7-1.1l-.6-.1-3.4 3.6v5.7z" fill="#fff"/></svg>';
+      }
+      if (key === 'love') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F33E58"/><path d="M12 17.6s-5.2-3.3-5.2-6.8c0-1.7 1.3-3 2.9-3 1 0 1.9.5 2.3 1.3.4-.8 1.3-1.3 2.3-1.3 1.6 0 2.9 1.3 2.9 3 0 3.5-5.2 6.8-5.2 6.8z" fill="#fff"/></svg>';
+      }
+      if (key === 'haha') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"/><path d="M6.8 13.2h10.4c-.3 3-2.5 5.1-5.2 5.1s-4.9-2.1-5.2-5.1z" fill="#4B2E1E"/><path d="M8.6 16.5c.9-.8 2.1-1.2 3.4-1.2s2.5.4 3.4 1.2c-.9 1.1-2.1 1.8-3.4 1.8s-2.5-.7-3.4-1.8z" fill="#F33E58"/><path d="M7.5 10.2l2.1-1.1-2.1-1.1M16.5 10.2l-2.1-1.1 2.1-1.1" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+      }
+      if (key === 'care') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"/><circle cx="9" cy="10" r="1.2" fill="#4B2E1E"/><circle cx="15" cy="10" r="1.2" fill="#4B2E1E"/><path d="M12 18.2s-3.6-2.2-3.6-4.5c0-1.1.9-2 2-2 .7 0 1.3.4 1.6.9.3-.5.9-.9 1.6-.9 1.1 0 2 .9 2 2 0 2.3-3.6 4.5-3.6 4.5z" fill="#F33E58"/></svg>';
+      }
+      if (key === 'wow') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"/><circle cx="9" cy="10.2" r="1.3" fill="#4B2E1E"/><circle cx="15" cy="10.2" r="1.3" fill="#4B2E1E"/><ellipse cx="12" cy="15.2" rx="2.3" ry="3" fill="#4B2E1E"/></svg>';
+      }
+      if (key === 'sad') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F7B125"/><circle cx="9" cy="10.5" r="1.3" fill="#4B2E1E"/><circle cx="15" cy="10.5" r="1.3" fill="#4B2E1E"/><path d="M8.8 16c.9-1.2 2-1.7 3.2-1.7s2.3.5 3.2 1.7" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M7.5 13.5c0 1.4-1.3 2.5-1.3 2.5s-1.3-1.1-1.3-2.5a1.3 1.3 0 012.6 0z" fill="#4FC3F7"/></svg>';
+      }
+      // angry
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#E9710F"/><path d="M7.2 9.2l3.4 1.3M16.8 9.2l-3.4 1.3" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.2" cy="11.6" r="1.1" fill="#4B2E1E"/><circle cx="14.8" cy="11.6" r="1.1" fill="#4B2E1E"/><path d="M9 16c.9-.9 1.9-1.3 3-1.3s2.1.4 3 1.3" stroke="#4B2E1E" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+    }
+
+    var MSG_ICON_SLOTS = [
+      { key: 'plus', label: 'Plus' },
+      { key: 'camera', label: 'Camera' },
+      { key: 'gallery', label: 'Gallery' },
+      { key: 'mic', label: 'Mic' },
+      { key: 'smiley', label: 'Smiley' },
+      { key: 'thumbsup', label: 'Like' }
+    ];
+
+    function getDefaultMsgIconSvg(key, size, color) {
+      var s = size || 22;
+      var c = color || '#0084FF';
+      if (key === 'plus') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      }
+      if (key === 'camera') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><path d="M9 4l-1.5 2H5a3 3 0 00-3 3v8a3 3 0 003 3h14a3 3 0 003-3V9a3 3 0 00-3-3h-2.5L15 4H9zm3 5a4 4 0 110 8 4 4 0 010-8z"/><circle cx="12" cy="13" r="2.2" fill="#fff"/></svg>';
+      }
+      if (key === 'gallery') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.8" fill="#fff"/><path d="M5 17l4.2-4.2 3.1 3.1 2.7-2.7L19 17H5z" fill="#fff"/></svg>';
+      }
+      if (key === 'mic') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5v3.5M9 21h6" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" fill="none"/></svg>';
+      }
+      if (key === 'smiley') {
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1.3" fill="#fff"/><circle cx="15" cy="10" r="1.3" fill="#fff"/><path d="M8.3 14.3a4.2 4.2 0 007.4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+      }
+      // thumbsup
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><path d="M6.5 11v9H4a1 1 0 01-1-1v-7a1 1 0 011-1h2.5zm2 9h7.8c1 0 1.8-.6 2.1-1.5l1.5-4.7c.3-.9-.3-1.8-1.3-1.8H14l.7-3.6c.2-.9-.4-1.8-1.3-2l-.8-.1-4.1 5.1V20z"/></svg>';
+    }
+
+    function getReactionEmoji(key) {
+      var found = REACTION_TYPES.find(function(r) { return r.key === key; });
+      return found ? found.emoji : key;
+    }
+
+    function renderReactionIcon(key, size) {
+      if (customReactions[key]) {
+        return '<img src="' + customReactions[key] + '" alt="' + escapeHtml(key) + '" style="width:' + size + 'px; height:' + size + 'px; object-fit:contain; border-radius:50%; display:block;" />';
+      }
+      return getDefaultReactionSvg(key, size);
+    }
+
+    function renderMsgIcon(key, size, color) {
+      if (customMsgIcons[key]) {
+        var blend = state.msgIconMultiply ? 'mix-blend-mode:multiply;' : '';
+        return '<img src="' + customMsgIcons[key] + '" alt="' + escapeHtml(key) + '" style="width:' + size + 'px; height:' + size + 'px; object-fit:contain; display:block; ' + blend + '" />';
+      }
+      return getDefaultMsgIconSvg(key, size, color);
+    }
+
+    // =========================================================================
+    // MAIN APP STATE
+    // =========================================================================
+    var activeReactMsgId = null;
+
+    var state = {
+      mode: 'msg',
+      theme: 'light',
+      msgIconMultiply: false,
+      iconSizes: {
+        wifi: 20,
+        battery: 13
+      },
+      statusBar: {
+        show: true,
+        time: '9:03',
+        network: 'wifi',
+        battery: 84
+      },
+      msg: {
+        chatName: 'Name',
+        status: 'Active now',
+        unreadCount: '3',
+        isOnline: true,
+        isTyping: false,
+        receiptText: 'Delivered',
+        composerText: '',
+        otherAvatar: makeAvatar('Aa', '#0F766E'),
+        messages: [
+          { id: 1, sender: 'me', text: 'hey are you free later?', reaction: '', reactionCount: '' },
+          { id: 2, sender: 'me', text: 'forgot to ask earlier lol', reaction: '', reactionCount: '' },
+          { id: 3, sender: 'other', text: 'yeah around 6 maybe, why?', reaction: '', reactionCount: '' },
+          { id: 4, sender: 'me', text: 'coffee near the station?', reaction: '', reactionCount: '' },
+          { id: 5, sender: 'other', text: 'bet, see you then', reaction: 'haha', reactionCount: '' },
+          { id: 6, sender: 'divider', text: '5:42 PM', reaction: '', reactionCount: '' },
+          { id: 7, sender: 'me', text: 'omw now!!', reaction: '', reactionCount: '' },
+          { id: 8, sender: 'other', text: 'okay already inside by the window', reaction: 'love', reactionCount: '' }
+        ]
+      },
+      fb: {
+        authorName: 'Name',
+        authorAvatar: makeAvatar('JS', '#3B5998'),
+        showFollow: true,
+        timestamp: '2h',
+        privacy: 'public',
+        caption: 'quick coffee break before the weekend starts ☕',
+        postImage: '',
+        likeCount: '1.2K',
+        commentCount: '48',
+        shareCount: '12',
+        showDrawer: false,
+        reactionCounts: [
+          { type: 'haha', count: '1' },
+          { type: 'like', count: '1' },
+          { type: 'love', count: '1' },
+          { type: 'care', count: '1' },
+          { type: 'wow', count: '1' },
+          { type: 'sad', count: '1' }
+        ],
+        reactors: [
+          { id: 1, name: 'Name', avatar: makeAvatar('MC', '#6366F1'), type: 'haha' },
+          { id: 2, name: 'Name', avatar: makeAvatar('LC', '#0EA5E9'), type: 'like' },
+          { id: 3, name: 'Name', avatar: makeAvatar('HR', '#F59E0B'), type: 'love' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // CUSTOM UPLOAD UI & HANDLERS
+    // =========================================================================
+    function toggleCustomPanel() {
+      var body = document.getElementById('custom-panel-body');
+      var chev = document.getElementById('custom-panel-chevron');
+      var isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function updateCustomBadge() {
+      var count = 0;
+      REACTION_TYPES.forEach(function(r) { if (customReactions[r.key]) count++; });
+      MSG_ICON_SLOTS.forEach(function(m) { if (customMsgIcons[m.key]) count++; });
+      HEADER_ICON_SLOTS.forEach(function(h) { if (customHeaderIcons[h.key]) count++; });
+      STATUS_ICON_SLOTS.forEach(function(s) { if (customStatusIcons[s.key]) count++; });
+      var badge = document.getElementById('custom-total-badge');
+      if (!badge) return;
+      badge.textContent = count + '/17';
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderCustomReactionSlots() {
+      var container = document.getElementById('custom-react-slots');
+      if (!container) return;
+      var html = '';
+      REACTION_TYPES.forEach(function(r) {
+        html += '<label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload ' + r.label + ' PNG">' +
+          '<div class="w-7 h-7 flex items-center justify-center">' + renderReactionIcon(r.key, 26) + '</div>' +
+          '<span class="text-[10px] font-medium text-slate-300">' + r.label + '</span>' +
+          '<input type="file" accept="image/*" class="hidden" onchange="handleSingleReactionUpload(event, \'' + r.key + '\')" />' +
+          '</label>';
+      });
+      container.innerHTML = html;
+      updateCustomBadge();
+    }
+
+    function renderCustomMsgIconSlots() {
+      var container = document.getElementById('custom-msgicon-slots');
+      if (!container) return;
+      var html = '';
+      MSG_ICON_SLOTS.forEach(function(s) {
+        html += '<label class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 cursor-pointer transition" title="Upload ' + s.label + ' PNG">' +
+          '<div class="w-7 h-7 flex items-center justify-center">' + renderMsgIcon(s.key, 22, '#0084FF') + '</div>' +
+          '<span class="text-[10px] font-medium text-slate-300">' + s.label + '</span>' +
+          '<input type="file" accept="image/*" class="hidden" onchange="handleSingleMsgIconUpload(event, \'' + s.key + '\')" />' +
+          '</label>';
+      });
+      container.innerHTML = html;
+      updateCustomBadge();
+    }
+
+    function handleSingleReactionUpload(event, key) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        customReactions[key] = e.target.result;
+        if (!safeSetStorage(STORAGE_REACTIONS, JSON.stringify(customReactions))) {
+          showToast('Saved for session (storage full).');
+        } else {
+          showToast('Updated ' + key + ' reaction!');
+        }
+        renderCustomReactionSlots();
+        renderInlineReactPickerButtons();
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function handleBulkReactionUpload(event) {
+      var files = Array.prototype.slice.call(event.target.files || []);
+      if (!files.length) return;
+      var keywords = ['like', 'love', 'haha', 'care', 'wow', 'sad', 'angry'];
+      var pending = files.length;
+      var matched = 0;
+
+      files.forEach(function(file, index) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var lower = (file.name || '').toLowerCase();
+          var key = null;
+          for (var i = 0; i < keywords.length; i++) {
+            if (lower.indexOf(keywords[i]) !== -1) {
+              key = keywords[i];
+              break;
+            }
+          }
+          if (!key && index < REACTION_TYPES.length) {
+            key = REACTION_TYPES[index].key;
+          }
+          if (key) {
+            customReactions[key] = e.target.result;
+            matched++;
+          }
+          pending--;
+          if (pending === 0) {
+            safeSetStorage(STORAGE_REACTIONS, JSON.stringify(customReactions));
+            renderCustomReactionSlots();
+            renderInlineReactPickerButtons();
+            renderPreview();
+            showToast('Uploaded ' + matched + ' reaction PNGs!');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function resetCustomReactions() {
+      customReactions = {};
+      safeRemoveStorage(STORAGE_REACTIONS);
+      renderCustomReactionSlots();
+      renderInlineReactPickerButtons();
+      renderPreview();
+      showToast('Reset reactions to default SVGs.');
+    }
+
+    function handleSingleMsgIconUpload(event, key) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        customMsgIcons[key] = e.target.result;
+        if (!safeSetStorage(STORAGE_MSG_ICONS, JSON.stringify(customMsgIcons))) {
+          showToast('Saved for session (storage full).');
+        } else {
+          showToast('Updated ' + key + ' icon!');
+        }
+        renderCustomMsgIconSlots();
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetCustomMsgIcons() {
+      customMsgIcons = {};
+      safeRemoveStorage(STORAGE_MSG_ICONS);
+      renderCustomMsgIconSlots();
+      renderPreview();
+      showToast('Reset Messenger icons to default SVGs.');
+    }
+
+    function renderCustomHeaderIconSlots() {
+      var container = document.getElementById('custom-headericon-slots');
+      if (!container) return;
+      var html = '';
+      HEADER_ICON_SLOTS.forEach(function(s) {
+        html += '<div class="relative flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 transition">' +
+          '<label class="flex flex-col items-center justify-center gap-1 w-full cursor-pointer" title="Upload ' + s.label + ' PNG/SVG">' +
+            '<div class="w-7 h-7 flex items-center justify-center">' + renderHeaderIcon(s.key, 22, '#0084FF') + '</div>' +
+            '<span class="text-[10px] font-medium text-slate-300">' + s.label + '</span>' +
+            '<input type="file" accept="image/*,.svg" class="hidden" onchange="handleSingleHeaderIconUpload(event, \'' + s.key + '\')" />' +
+          '</label>' +
+          (customHeaderIcons[s.key] ? '<button type="button" onclick="resetSingleHeaderIcon(\'' + s.key + '\')" class="absolute top-1 right-1 text-[10px] text-rose-400 hover:text-rose-300 leading-none px-1" title="Reset ' + s.label + '">✕</button>' : '') +
+        '</div>';
+      });
+      container.innerHTML = html;
+      updateCustomBadge();
+    }
+
+    function handleSingleHeaderIconUpload(event, key) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        customHeaderIcons[key] = e.target.result;
+        if (!safeSetStorage(STORAGE_HEADER_ICONS, JSON.stringify(customHeaderIcons))) {
+          showToast('Saved for session (storage full).');
+        } else {
+          showToast('Updated ' + key + ' icon!');
+        }
+        renderCustomHeaderIconSlots();
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetSingleHeaderIcon(key) {
+      delete customHeaderIcons[key];
+      safeSetStorage(STORAGE_HEADER_ICONS, JSON.stringify(customHeaderIcons));
+      renderCustomHeaderIconSlots();
+      renderPreview();
+      showToast('Reset ' + key + ' icon.');
+    }
+
+    function resetCustomHeaderIcons() {
+      customHeaderIcons = {};
+      safeRemoveStorage(STORAGE_HEADER_ICONS);
+      renderCustomHeaderIconSlots();
+      renderPreview();
+      showToast('Reset Messenger header icons.');
+    }
+
+    function renderCustomStatusIconSlots() {
+      var container = document.getElementById('custom-statusicon-slots');
+      if (!container) return;
+      var html = '';
+      STATUS_ICON_SLOTS.forEach(function(s) {
+        html += '<div class="relative flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-slate-700 bg-slate-900 hover:border-blue-400 transition">' +
+          '<label class="flex flex-col items-center justify-center gap-1 w-full cursor-pointer" title="Upload ' + s.label + ' PNG/SVG">' +
+            '<div class="w-8 h-7 flex items-center justify-center">' + renderStatusIcon(s.key, '#FFFFFF', state.statusBar.battery) + '</div>' +
+            '<span class="text-[10px] font-medium text-slate-300">' + s.label + '</span>' +
+            '<input type="file" accept="image/*,.svg" class="hidden" onchange="handleSingleStatusIconUpload(event, \'' + s.key + '\')" />' +
+          '</label>' +
+          (customStatusIcons[s.key] ? '<button type="button" onclick="resetSingleStatusIcon(\'' + s.key + '\')" class="absolute top-1 right-1 text-[10px] text-rose-400 hover:text-rose-300 leading-none px-1" title="Reset ' + s.label + '">✕</button>' : '') +
+        '</div>';
+      });
+      container.innerHTML = html;
+      updateCustomBadge();
+    }
+
+    function handleSingleStatusIconUpload(event, key) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        customStatusIcons[key] = e.target.result;
+        if (!safeSetStorage(STORAGE_STATUS_ICONS, JSON.stringify(customStatusIcons))) {
+          showToast('Saved for session (storage full).');
+        } else {
+          showToast('Updated ' + key + ' icon!');
+        }
+        renderCustomStatusIconSlots();
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetSingleStatusIcon(key) {
+      delete customStatusIcons[key];
+      safeSetStorage(STORAGE_STATUS_ICONS, JSON.stringify(customStatusIcons));
+      renderCustomStatusIconSlots();
+      renderPreview();
+      showToast('Reset ' + key + ' icon.');
+    }
+
+    function resetCustomStatusIcons() {
+      customStatusIcons = {};
+      safeRemoveStorage(STORAGE_STATUS_ICONS);
+      renderCustomStatusIconSlots();
+      renderPreview();
+      showToast('Reset iOS status bar icons.');
+    }
+
+    // =========================================================================
+    // MODE / THEME / PANE
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      var bMsg = document.getElementById('btn-mode-msg');
+      var bFb = document.getElementById('btn-mode-fb');
+      var eMsg = document.getElementById('editor-msg');
+      var eFb = document.getElementById('editor-fb');
+
+      if (mode === 'msg') {
+        bMsg.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-950 text-white shadow-sm';
+        bFb.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        eMsg.classList.remove('hidden');
+        eFb.classList.add('hidden');
+      } else {
+        bFb.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-950 text-white shadow-sm';
+        bMsg.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        eFb.classList.remove('hidden');
+        eMsg.classList.add('hidden');
+      }
+      hideInlineReactPicker();
+      renderPreview();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+      document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Dark Mode' : 'Light Mode';
+      renderPreview();
+    }
+
+    function setMobilePane(pane) {
+      var ed = document.getElementById('pane-editor');
+      var pr = document.getElementById('pane-preview');
+      var bEd = document.getElementById('btn-mobile-edit');
+      var bPr = document.getElementById('btn-mobile-preview');
+      if (pane === 'edit') {
+        ed.classList.remove('hidden');
+        pr.classList.add('hidden');
+        bEd.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#0084FF] text-white transition';
+        bPr.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 transition';
+      } else {
+        ed.classList.add('hidden');
+        pr.classList.remove('hidden');
+        bPr.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#0084FF] text-white transition';
+        bEd.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 transition';
+      }
+    }
+
+    // =========================================================================
+    // CLEAN iOS STATUS BAR (No Focus icon, no breadcrumb, monochrome battery)
+    // =========================================================================
+    function renderStatusBar(isDark) {
+      if (!state.statusBar.show) return '';
+      var fg = isDark ? '#FFFFFF' : '#000000';
+      var pct = Math.max(0, Math.min(100, Number(state.statusBar.battery) || 0));
+
+      var netIcon = state.statusBar.network === '5g'
+        ? '<span style="font-size:12px; font-weight:600; letter-spacing:-0.02em; line-height:1; color:' + fg + ';">5G</span>'
+        : renderStatusIcon('wifi', fg, pct);
+
+      return '<div class="flex items-center justify-between px-6 pt-3 pb-1.5 select-none" style="color:' + fg + ';">' +
+        '<span contenteditable="true" onblur="state.statusBar.time=this.innerText.trim(); document.getElementById(\'input-sb-time\').value=state.statusBar.time;" class="editable-inline text-[15px] font-semibold tracking-tight leading-none">' + escapeHtml(state.statusBar.time || '9:03') + '</span>' +
+        '<div class="flex items-center gap-[6px]">' +
+          '<svg width="17" height="11" viewBox="0 0 17 11" fill="' + fg + '">' +
+            '<rect x="0" y="7" width="3" height="4" rx="1"/>' +
+            '<rect x="4.5" y="5" width="3" height="6" rx="1"/>' +
+            '<rect x="9" y="2.5" width="3" height="8.5" rx="1"/>' +
+            '<rect x="13.5" y="0" width="3" height="11" rx="1"/>' +
+          '</svg>' +
+          netIcon +
+          renderStatusIcon('battery', fg, pct) +
+        '</div>' +
+      '</div>';
+    }
+
+    // =========================================================================
+    // MESSENGER RENDER
+    // =========================================================================
+    function renderMessenger() {
+      var isDark = state.theme === 'dark';
+      var bg = isDark ? '#000000' : '#FFFFFF';
+      var textMain = isDark ? '#FFFFFF' : '#050505';
+      var textSub = isDark ? '#B0B3B8' : '#8E8E93';
+      var receivedBg = isDark ? '#303030' : '#F0F0F0';
+      var receivedText = isDark ? '#F5F5F5' : '#050505';
+      var inputBg = isDark ? '#262629' : '#F0F2F5';
+      var accent = '#0084FF';
+
+      var msgs = state.msg.messages;
+      var lastMeIdx = -1;
+      msgs.forEach(function(m, i) { if (m.sender === 'me') lastMeIdx = i; });
+
+      var threadHtml = '';
+      msgs.forEach(function(m, idx) {
+        if (m.sender === 'divider') {
+          threadHtml += '<div class="text-center my-3">' +
+            '<span contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline text-[11.5px] font-medium" style="color:' + textSub + ';">' + escapeHtml(m.text) + '</span>' +
+            '</div>';
+          return;
+        }
+
+        var isMe = m.sender === 'me';
+        var prev = msgs[idx - 1];
+        var next = msgs[idx + 1];
+        var samePrev = prev && prev.sender === m.sender;
+        var sameNext = next && next.sender === m.sender;
+        var isLastInGroup = !sameNext;
+
+        var radius = '18px';
+        if (isMe) {
+          if (samePrev && sameNext) radius = '18px 4px 4px 18px';
+          else if (!samePrev && sameNext) radius = '18px 18px 4px 18px';
+          else if (samePrev && !sameNext) radius = '18px 4px 18px 18px';
+        } else {
+          if (samePrev && sameNext) radius = '4px 18px 18px 4px';
+          else if (!samePrev && sameNext) radius = '18px 18px 18px 4px';
+          else if (samePrev && !sameNext) radius = '4px 18px 18px 18px';
+        }
+
+        var mt = (idx === 0 || (prev && prev.sender === 'divider')) ? '0px' : (samePrev ? '2px' : '12px');
+
+        var reactBadge = '';
+        if (m.reaction) {
+          var badgePos = isMe ? 'left-1.5' : 'right-1.5';
+          var rCount = parseInt(m.reactionCount, 10);
+          var hasCount = !isNaN(rCount) && rCount > 1;
+          var badgeSizing = hasCount ? 'px-1.5 h-[22px] min-w-[22px] gap-0.5' : 'w-[22px] h-[22px]';
+          var countHtml = hasCount ? '<span class="text-[11px] font-semibold leading-none" style="color:' + (isDark ? '#E4E6EB' : '#65676B') + ';">' + rCount + '</span>' : '';
+          reactBadge = '<button type="button" onclick="openInlineReactPicker(event, ' + m.id + ')" class="absolute -bottom-2.5 ' + badgePos + ' ' + badgeSizing + ' rounded-full flex items-center justify-center leading-none shadow-sm border-2 cursor-pointer z-10" style="background:' + (isDark ? '#262629' : '#FFFFFF') + '; border-color:' + bg + '; font-size:13px; font-family:\'Apple Color Emoji\', \'Segoe UI Emoji\', \'Noto Color Emoji\', sans-serif;">' +
+            '<span>' + getReactionEmoji(m.reaction) + '</span>' +
+            countHtml +
+            '</button>';
+        }
+
+        var receiptHtml = '';
+        if (isMe && idx === lastMeIdx && state.msg.receiptText) {
+          receiptHtml = '<div class="text-right mt-1 pr-0.5">' +
+            '<span contenteditable="true" onblur="state.msg.receiptText=this.innerText.trim();" class="editable-inline text-[11px]" style="color:' + textSub + ';">' + escapeHtml(state.msg.receiptText) + '</span>' +
+            '</div>';
+        }
+
+        if (isMe) {
+          threadHtml += '<div class="flex flex-col items-end ' + (m.reaction ? 'mb-3' : '') + '" style="margin-top:' + mt + ';">' +
+            '<div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, ' + m.id + ')">' +
+              '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline px-3.5 py-[7px] break-words text-white" style="background:' + accent + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.3;">' + escapeHtml(m.text) + '</div>' +
+              reactBadge +
+            '</div>' +
+            receiptHtml +
+          '</div>';
+        } else {
+          var avHtml = isLastInGroup
+            ? '<img src="' + state.msg.otherAvatar + '" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover" />'
+            : '';
+          threadHtml += '<div class="flex items-end gap-2 ' + (m.reaction ? 'mb-3' : '') + '" style="margin-top:' + mt + ';">' +
+            '<div class="w-[28px] h-[28px] shrink-0">' + avHtml + '</div>' +
+            '<div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, ' + m.id + ')">' +
+              '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:' + receivedBg + '; color:' + receivedText + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.3;">' + escapeHtml(m.text) + '</div>' +
+              reactBadge +
+            '</div>' +
+          '</div>';
+        }
+      });
+
+      if (state.msg.isTyping) {
+        threadHtml += '<div class="flex items-end gap-2 mt-3">' +
+          '<img src="' + state.msg.otherAvatar + '" alt="Typing" class="w-[28px] h-[28px] rounded-full object-cover shrink-0" />' +
+          '<div class="px-3.5 py-2.5 rounded-[18px] flex items-center gap-1" style="background:' + receivedBg + ';">' +
+            '<span class="typing-dot w-2 h-2 rounded-full" style="background:' + textSub + ';"></span>' +
+            '<span class="typing-dot w-2 h-2 rounded-full" style="background:' + textSub + ';"></span>' +
+            '<span class="typing-dot w-2 h-2 rounded-full" style="background:' + textSub + ';"></span>' +
+          '</div>' +
+        '</div>';
+      }
+
+      var unreadHtml = state.msg.unreadCount
+        ? '<span contenteditable="true" onblur="state.msg.unreadCount=this.innerText.trim(); document.getElementById(\'msg-input-unread\').value=state.msg.unreadCount;" class="editable-inline -ml-2.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold text-white leading-none" style="background:' + accent + ';">' + escapeHtml(state.msg.unreadCount) + '</span>'
+        : '';
+
+      var onlineDotHtml = state.msg.isOnline
+        ? '<span class="absolute bottom-0 right-0 w-[11px] h-[11px] rounded-full border-2" style="background:#31A24C; border-color:' + bg + ';"></span>'
+        : '';
+
+      var isTypingActive = !!(state.msg.composerText && state.msg.composerText.trim() !== '' && state.msg.composerText.trim() !== 'Aa');
+      var composerLeftHtml = isTypingActive
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + accent + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>'
+        : renderMsgIcon('plus', 22, accent) + renderMsgIcon('camera', 22, accent) + renderMsgIcon('gallery', 22, accent) + renderMsgIcon('mic', 20, accent);
+      var composerRightHtml = isTypingActive
+        ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + accent + '"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>'
+        : renderMsgIcon('thumbsup', 22, accent);
+      var composerDisplayText = state.msg.composerText ? escapeHtml(state.msg.composerText) : 'Aa';
+      var composerTextColor = isTypingActive ? textMain : textSub;
+
+      return '<div style="background:' + bg + '; color:' + textMain + ';">' +
+        renderStatusBar(isDark) +
+        '<div class="flex items-center justify-between px-2 py-2 border-b" style="border-color:' + (isDark ? '#1C1C1E' : '#F0F0F0') + ';">' +
+          '<div class="flex items-center gap-1 min-w-0">' +
+            '<div class="relative flex items-center shrink-0" style="color:' + accent + ';">' +
+              '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' +
+              unreadHtml +
+            '</div>' +
+            '<div class="relative w-[36px] h-[36px] shrink-0">' +
+              '<img src="' + state.msg.otherAvatar + '" alt="Avatar" class="w-[36px] h-[36px] rounded-full object-cover" />' +
+              onlineDotHtml +
+            '</div>' +
+            '<div class="min-w-0 ml-1">' +
+              '<div contenteditable="true" onblur="state.msg.chatName=this.innerText.trim(); document.getElementById(\'msg-input-name\').value=state.msg.chatName;" class="editable-inline truncate text-[16px] font-bold leading-tight" style="letter-spacing:-0.015em; color:' + textMain + ';">' + escapeHtml(state.msg.chatName) + '</div>' +
+              '<div contenteditable="true" onblur="state.msg.status=this.innerText.trim(); document.getElementById(\'msg-input-status\').value=state.msg.status;" class="editable-inline truncate text-[12.5px] leading-tight" style="color:' + textSub + ';">' + escapeHtml(state.msg.status) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-4 pr-1.5 shrink-0" style="color:' + accent + ';">' +
+            renderHeaderIcon('call', 20, accent) +
+            renderHeaderIcon('videocall', 23, accent) +
+          '</div>' +
+        '</div>' +
+        '<div class="px-3 py-3 min-h-[420px] flex flex-col justify-end">' + threadHtml + '</div>' +
+        '<div class="flex items-center gap-2 px-3 py-2.5">' +
+          '<div id="msg-composer-left" class="flex items-center gap-2.5 shrink-0" style="color:' + accent + ';">' +
+            composerLeftHtml +
+          '</div>' +
+          '<div class="flex-1 flex items-center justify-between px-3 py-1.5 rounded-full text-[15px]" style="background:' + inputBg + '; color:' + composerTextColor + ';">' +
+            '<span id="msg-composer-input" contenteditable="true" oninput="handleComposerInput(this)" onfocus="handleComposerFocus(this)" onblur="handleComposerBlur(this)" class="editable-inline flex-1 pr-2 outline-none">' + composerDisplayText + '</span>' +
+            '<span class="shrink-0 flex items-center">' + renderMsgIcon('smiley', 20, accent) + '</span>' +
+          '</div>' +
+          '<span id="msg-composer-right" class="shrink-0 flex items-center">' + composerRightHtml + '</span>' +
+        '</div>' +
+        '<div class="flex justify-center pt-1 pb-2.5">' +
+          '<div class="w-[134px] h-[5px] rounded-full" style="background:' + (isDark ? '#FFFFFF' : '#000000') + '; opacity:0.9;"></div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    // =========================================================================
+    // FACEBOOK RENDER
+    // =========================================================================
+    function renderFacebook() {
+      var isDark = state.theme === 'dark';
+      var bg = isDark ? '#18191A' : '#FFFFFF';
+      var cardBg = isDark ? '#242526' : '#FFFFFF';
+      var popoverBg = isDark ? '#3A3B3C' : '#FFFFFF';
+      var textMain = isDark ? '#E4E6EB' : '#050505';
+      var textSub = isDark ? '#B0B3B8' : '#65676B';
+      var borderCol = isDark ? '#3E4042' : '#E4E6EB';
+      var followColor = isDark ? '#2D88FF' : '#1877F2';
+
+      var privacySvg = state.fb.privacy === 'public'
+        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="' + textSub + '"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm7.93 9h-3.17a15.6 15.6 0 00-1.18-5.05A8.03 8.03 0 0119.93 11zM12 4.07c.83 1.2 1.85 3.3 2.13 6.93H9.87C10.15 7.37 11.17 5.27 12 4.07zM4.07 13h3.17c.15 1.83.55 3.55 1.18 5.05A8.03 8.03 0 014.07 13zm3.17-2H4.07a8.03 8.03 0 014.35-5.05A15.6 15.6 0 007.24 11zM12 19.93c-.83-1.2-1.85-3.3-2.13-6.93h4.26c-.28 3.63-1.3 5.73-2.13 6.93zM14.58 18.05c.63-1.5 1.03-3.22 1.18-5.05h3.17a8.03 8.03 0 01-4.35 5.05z"/></svg>'
+        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="' + textSub + '"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>';
+
+      var topBadges = ['haha', 'like', 'love'].map(function(type, idx) {
+        return '<span class="inline-flex rounded-full" style="margin-left:' + (idx === 0 ? 0 : -4) + 'px; box-shadow:0 0 0 1.5px ' + cardBg + '; z-index:' + (5 - idx) + ';">' + renderReactionIcon(type, 18) + '</span>';
+      }).join('');
+
+      var mediaHtml = state.fb.postImage
+        ? '<img src="' + state.fb.postImage + '" alt="Post media" class="w-full h-auto max-h-[380px] object-cover block" />'
+        : '<label class="flex flex-col items-center justify-center py-20 cursor-pointer text-xs" style="color:' + textSub + ';"><span>Click to upload post photo</span><input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, function(url) { state.fb.postImage = url; renderPreview(); })" /></label>';
+
+      var drawerHtml = '';
+      if (state.fb.showDrawer) {
+        var countsHtml = state.fb.reactionCounts.map(function(rc, i) {
+          return '<div class="flex items-center gap-3 text-[15px] font-medium">' +
+            renderReactionIcon(rc.type, 22) +
+            '<span contenteditable="true" onblur="state.fb.reactionCounts[' + i + '].count=this.innerText.trim();" class="editable-inline">' + escapeHtml(rc.count) + '</span>' +
+          '</div>';
+        }).join('');
+
+        var reactorsHtml = state.fb.reactors.map(function(r, i) {
+          return '<div class="flex items-center gap-3">' +
+            '<div class="relative w-10 h-10 shrink-0">' +
+              '<img src="' + r.avatar + '" alt="Reactor" class="w-10 h-10 rounded-full object-cover" />' +
+              '<span class="absolute -bottom-0.5 -right-0.5 rounded-full" style="box-shadow:0 0 0 2px ' + cardBg + ';">' + renderReactionIcon(r.type, 15) + '</span>' +
+            '</div>' +
+            '<span contenteditable="true" onblur="state.fb.reactors[' + i + '].name=this.innerText.trim();" class="editable-inline text-[15px] font-semibold">' + escapeHtml(r.name) + '</span>' +
+          '</div>';
+        }).join('');
+
+        drawerHtml = '<div class="absolute inset-0 bg-black/55 flex flex-col justify-end z-30">' +
+          '<div class="rounded-t-[20px] px-4 pt-2.5 pb-4 shadow-2xl" style="background:' + cardBg + '; color:' + textMain + ';">' +
+            '<div class="flex justify-center mb-3"><div class="w-10 h-1 rounded-full" style="background:' + textSub + '; opacity:0.5;"></div></div>' +
+            '<div class="flex items-center justify-between text-[13px] font-semibold pb-3 border-b" style="border-color:' + borderCol + ';">' +
+              '<div class="flex items-center gap-1.5 px-3 py-1 rounded-full" style="background:' + (isDark ? 'rgba(45,136,255,0.16)' : '#E7F3FF') + ';">' +
+                '<span contenteditable="true" onblur="state.fb.likeCount=this.innerText.trim();" class="editable-inline">' + escapeHtml(state.fb.likeCount) + '</span>' +
+                '<div class="flex items-center">' + topBadges + '</div>' +
+              '</div>' +
+              '<span contenteditable="true" onblur="state.fb.commentCount=this.innerText.trim();" class="editable-inline" style="color:' + textSub + ';">' + escapeHtml(state.fb.commentCount) + ' comments</span>' +
+              '<span contenteditable="true" onblur="state.fb.shareCount=this.innerText.trim();" class="editable-inline" style="color:' + textSub + ';">' + escapeHtml(state.fb.shareCount) + ' shares</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between py-2.5">' +
+              '<span class="text-[14px] font-semibold">All Reactions ▾</span>' +
+              '<button type="button" onclick="toggleFbDrawer()" class="hide-on-export text-xs px-2 py-0.5 rounded-md" style="color:' + textSub + ';">Close ✕</button>' +
+            '</div>' +
+            '<div class="rounded-xl p-3 mb-3 shadow-lg border space-y-2.5" style="background:' + popoverBg + '; border-color:' + borderCol + '; width:72%;">' +
+              '<div class="flex items-center justify-between text-[14px] font-semibold pb-1.5 border-b" style="border-color:' + borderCol + ';">' +
+                '<span>All reactions</span><span style="color:' + followColor + ';">✓</span>' +
+              '</div>' +
+              countsHtml +
+            '</div>' +
+            '<div class="space-y-3">' + reactorsHtml + '</div>' +
+            '<div class="flex justify-center pt-4"><div class="w-[134px] h-[5px] rounded-full" style="background:' + (isDark ? '#FFFFFF' : '#000000') + '; opacity:0.9;"></div></div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      var followHtml = state.fb.showFollow
+        ? '<span style="color:' + textSub + ';"> · </span><span style="color:' + followColor + '; font-weight:600;">Follow</span>'
+        : '';
+
+      return '<div class="relative min-h-[600px] flex flex-col" style="background:' + bg + '; color:' + textMain + ';">' +
+        renderStatusBar(isDark) +
+        '<div class="flex-1 flex flex-col" style="background:' + cardBg + ';">' +
+          '<div class="flex items-start justify-between px-4 pt-3 pb-2">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<img src="' + state.fb.authorAvatar + '" alt="Author" class="w-10 h-10 rounded-full object-cover shrink-0" />' +
+              '<div class="min-w-0">' +
+                '<div class="text-[15px] font-semibold leading-tight truncate">' +
+                  '<span contenteditable="true" onblur="state.fb.authorName=this.innerText.trim();" class="editable-inline">' + escapeHtml(state.fb.authorName) + '</span>' +
+                  followHtml +
+                '</div>' +
+                '<div class="flex items-center gap-1 text-[12.5px] mt-0.5" style="color:' + textSub + ';">' +
+                  '<span contenteditable="true" onblur="state.fb.timestamp=this.innerText.trim();" class="editable-inline">' + escapeHtml(state.fb.timestamp) + '</span>' +
+                  '<span>·</span>' + privacySvg +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-4 pt-1 shrink-0" style="color:' + textSub + ';">' +
+              '<span class="text-base font-bold tracking-widest leading-none">•••</span>' +
+              '<span class="text-lg leading-none font-light">✕</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="px-4 pb-2.5 text-[15px] leading-[1.35]">' +
+            '<span contenteditable="true" onblur="state.fb.caption=this.innerText;" class="editable-inline">' + escapeHtml(state.fb.caption) + '</span>' +
+            '<span style="color:' + textSub + '; font-weight:500;"> See more</span>' +
+          '</div>' +
+          '<div class="w-full" style="background:' + (isDark ? '#18191A' : '#F0F2F5') + ';">' + mediaHtml + '</div>' +
+          '<div class="flex items-center justify-between px-4 py-3 text-[13.5px] font-medium" style="color:' + textSub + ';">' +
+            '<div class="flex items-center gap-5">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>' +
+                '<span contenteditable="true" onblur="state.fb.likeCount=this.innerText.trim();" class="editable-inline">' + escapeHtml(state.fb.likeCount) + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>' +
+                '<span contenteditable="true" onblur="state.fb.commentCount=this.innerText.trim();" class="editable-inline">' + escapeHtml(state.fb.commentCount) + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l6 6-6 6M21 11H9a6 6 0 00-6 6v2"/></svg>' +
+                '<span contenteditable="true" onblur="state.fb.shareCount=this.innerText.trim();" class="editable-inline">' + escapeHtml(state.fb.shareCount) + '</span>' +
+              '</div>' +
+              '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>' +
+            '</div>' +
+            '<button type="button" onclick="toggleFbDrawer()" title="Click to toggle Reactions Breakdown drawer" class="flex items-center cursor-pointer hover:scale-105 transition">' + topBadges + '</button>' +
+          '</div>' +
+          '<div class="flex-1"></div>' +
+          '<div class="flex justify-center pt-2 pb-2.5"><div class="w-[134px] h-[5px] rounded-full" style="background:' + (isDark ? '#FFFFFF' : '#000000') + '; opacity:0.9;"></div></div>' +
+        '</div>' +
+        drawerHtml +
+      '</div>';
+    }
+
+    // =========================================================================
+    // MESSAGE & REACTOR ACTIONS
+    // =========================================================================
+    function updateMsgText(id, text) {
+      var m = state.msg.messages.find(function(x) { return x.id === id; });
+      if (m) m.text = text;
+      renderMsgListEditor();
+    }
+
+    function updateMsgReactCount(id, val) {
+      var m = state.msg.messages.find(function(x) { return x.id === id; });
+      if (m) m.reactionCount = val;
+      renderPreview();
+    }
+
+    function handleComposerInput(el) {
+      var val = el.innerText.replace(/\n/g, '');
+      state.msg.composerText = val;
+      var active = !!(val.trim() !== '' && val.trim() !== 'Aa');
+      var leftEl = document.getElementById('msg-composer-left');
+      var rightEl = document.getElementById('msg-composer-right');
+      var accent = '#0084FF';
+      var isDark = state.theme === 'dark';
+      el.parentElement.style.color = active ? (isDark ? '#FFFFFF' : '#050505') : (isDark ? '#B0B3B8' : '#8E8E93');
+      if (leftEl) {
+        leftEl.innerHTML = active
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + accent + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>'
+          : renderMsgIcon('plus', 22, accent) + renderMsgIcon('camera', 22, accent) + renderMsgIcon('gallery', 22, accent) + renderMsgIcon('mic', 20, accent);
+      }
+      if (rightEl) {
+        rightEl.innerHTML = active
+          ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="' + accent + '"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>'
+          : renderMsgIcon('thumbsup', 22, accent);
+      }
+    }
+
+    function handleComposerFocus(el) {
+      if (el.innerText.trim() === 'Aa' && !state.msg.composerText) {
+        el.innerText = '';
+      }
+    }
+
+    function handleComposerBlur(el) {
+      if (el.innerText.trim() === '') {
+        state.msg.composerText = '';
+        el.innerText = 'Aa';
+        handleComposerInput(el);
+      }
+    }
+
+    function addNewMsgFromForm() {
+      var sender = document.getElementById('new-msg-sender').value;
+      var reaction = document.getElementById('new-msg-reaction').value;
+      var reactCountInput = document.getElementById('new-msg-react-count');
+      var reactionCount = reactCountInput ? reactCountInput.value.trim() : '';
+      var input = document.getElementById('new-msg-text');
+      var text = input.value.trim();
+      if (!text) {
+        text = sender === 'divider' ? '9:15 PM' : (sender === 'me' ? 'New message' : 'Reply message');
+      }
+      state.msg.messages.push({
+        id: Date.now(),
+        sender: sender,
+        text: text,
+        reaction: sender === 'divider' ? '' : reaction,
+        reactionCount: sender === 'divider' ? '' : reactionCount
+      });
+      input.value = '';
+      if (reactCountInput) reactCountInput.value = '';
+      renderMsgListEditor();
+      renderPreview();
+    }
+
+    function moveMsg(idx, dir) {
+      var t = idx + dir;
+      if (t < 0 || t >= state.msg.messages.length) return;
+      var tmp = state.msg.messages[idx];
+      state.msg.messages[idx] = state.msg.messages[t];
+      state.msg.messages[t] = tmp;
+      renderMsgListEditor();
+      renderPreview();
+    }
+
+    function deleteMsg(id) {
+      state.msg.messages = state.msg.messages.filter(function(m) { return m.id !== id; });
+      renderMsgListEditor();
+      renderPreview();
+    }
+
+    function renderInlineReactPickerButtons() {
+      var picker = document.getElementById('inline-react-picker');
+      if (!picker) return;
+      var html = '';
+      REACTION_TYPES.forEach(function(r) {
+        html += '<button type="button" onclick="applyInlineReaction(\'' + r.key + '\')" title="' + r.label + '" class="w-7 h-7 flex items-center justify-center hover:scale-125 transition" style="font-size:20px; line-height:1; font-family:\'Apple Color Emoji\', \'Segoe UI Emoji\', \'Noto Color Emoji\', sans-serif;">' +
+          r.emoji +
+          '</button>';
+      });
+      html += '<button type="button" onclick="applyInlineReaction(\'\')" class="text-xs text-slate-500 hover:text-red-500 px-1 font-bold" title="Clear reaction">✕</button>';
+      picker.innerHTML = html;
+    }
+
+    function openInlineReactPicker(ev, msgId) {
+      ev.stopPropagation();
+      activeReactMsgId = msgId;
+      var picker = document.getElementById('inline-react-picker');
+      picker.style.left = Math.min(window.innerWidth - 260, Math.max(12, ev.clientX - 120)) + 'px';
+      picker.style.top = Math.max(12, ev.clientY - 54) + 'px';
+      picker.classList.remove('hidden');
+    }
+
+    function hideInlineReactPicker() {
+      var picker = document.getElementById('inline-react-picker');
+      if (picker) picker.classList.add('hidden');
+      activeReactMsgId = null;
+    }
+
+    function applyInlineReaction(key) {
+      if (activeReactMsgId !== null) {
+        var m = state.msg.messages.find(function(x) { return x.id === activeReactMsgId; });
+        if (m) m.reaction = key;
+        renderPreview();
+      }
+      hideInlineReactPicker();
+    }
+
+    document.addEventListener('click', function(e) {
+      var picker = document.getElementById('inline-react-picker');
+      if (picker && !picker.contains(e.target)) hideInlineReactPicker();
+    });
+
+    function toggleFbDrawer() {
+      state.fb.showDrawer = !state.fb.showDrawer;
+      var btn = document.getElementById('btn-toggle-drawer');
+      if (btn) btn.textContent = state.fb.showDrawer ? 'Hide Drawer' : 'Show Drawer';
+      renderPreview();
+    }
+
+    function addReactor() {
+      state.fb.reactors.push({
+        id: Date.now(),
+        name: 'New Reactor',
+        avatar: makeAvatar('NR', '#10B981'),
+        type: 'like'
+      });
+      renderFbReactorsEditor();
+      renderPreview();
+    }
+
+    function syncThumbs() {
+      document.getElementById('msg-header-avatar-thumb').src = state.msg.otherAvatar;
+      document.getElementById('fb-author-thumb').src = state.fb.authorAvatar;
+    }
+
+    function renderMsgListEditor() {
+      var el = document.getElementById('msg-list-editor');
+      if (!el) return;
+      var html = '';
+      state.msg.messages.forEach(function(m, idx) {
+        var label = m.sender === 'me' ? 'Me' : (m.sender === 'divider' ? 'Time' : 'Them');
+        var color = m.sender === 'me' ? 'text-blue-400' : 'text-slate-300';
+        var reactCountControl = m.reaction
+          ? '<input type="number" min="1" max="99" value="' + escapeHtml(m.reactionCount || '') + '" placeholder="#" title="Reaction count" oninput="updateMsgReactCount(' + m.id + ', this.value)" class="w-9 px-1 py-0.5 text-[10px] text-center bg-slate-950 border border-slate-700 rounded text-white" />'
+          : '';
+        html += '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs">' +
+          '<span class="truncate flex-1"><strong class="' + color + '">' + label + ':</strong> ' + escapeHtml(m.text) + '</span>' +
+          '<div class="flex items-center gap-0.5 shrink-0">' +
+            reactCountControl +
+            '<button type="button" onclick="moveMsg(' + idx + ', -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button>' +
+            '<button type="button" onclick="moveMsg(' + idx + ', 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button>' +
+            '<button type="button" onclick="deleteMsg(' + m.id + ')" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button>' +
+          '</div>' +
+        '</div>';
+      });
+      el.innerHTML = html;
+    }
+
+    function renderFbReactorsEditor() {
+      var el = document.getElementById('fb-reactors-editor');
+      if (!el) return;
+      var html = '';
+      state.fb.reactors.forEach(function(r, i) {
+        html += '<div class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs">' +
+          '<img src="' + r.avatar + '" alt="R" class="w-6 h-6 rounded-full object-cover" />' +
+          '<input type="text" value="' + escapeHtml(r.name) + '" oninput="state.fb.reactors[' + i + '].name=this.value; renderPreview();" class="flex-1 min-w-0 px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-white" />' +
+          '<select onchange="state.fb.reactors[' + i + '].type=this.value; renderPreview();" class="px-1 py-0.5 bg-slate-950 border border-slate-700 rounded text-[11px] text-white">' +
+            '<option value="haha"' + (r.type === 'haha' ? ' selected' : '') + '>Haha</option>' +
+            '<option value="like"' + (r.type === 'like' ? ' selected' : '') + '>Like</option>' +
+            '<option value="love"' + (r.type === 'love' ? ' selected' : '') + '>Love</option>' +
+            '<option value="care"' + (r.type === 'care' ? ' selected' : '') + '>Care</option>' +
+            '<option value="wow"' + (r.type === 'wow' ? ' selected' : '') + '>Wow</option>' +
+            '<option value="sad"' + (r.type === 'sad' ? ' selected' : '') + '>Sad</option>' +
+            '<option value="angry"' + (r.type === 'angry' ? ' selected' : '') + '>Angry</option>' +
+          '</select>' +
+        '</div>';
+      });
+      el.innerHTML = html;
+    }
+
+    // =========================================================================
+    // RENDER & EXPORT
+    // =========================================================================
+    function renderPreview() {
+      var frame = document.getElementById('capture-frame');
+      if (!frame) return;
+      frame.innerHTML = state.mode === 'msg' ? renderMessenger() : renderFacebook();
+    }
+
+    function exportPNG() {
+      var btn = document.getElementById('btn-export');
+      var target = document.getElementById('capture-frame');
+      if (!target || typeof html2canvas !== 'function') {
+        showToast('Export library still loading.');
+        return;
+      }
+      hideInlineReactPicker();
+      document.body.classList.add('exporting');
+      var orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Exporting...</span>';
+
+      html2canvas(target, { scale: 2, useCORS: true, backgroundColor: null, logging: false })
+        .then(function(canvas) {
+          var link = document.createElement('a');
+          link.download = 'socmed-au-' + state.mode + '-' + Date.now() + '.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('PNG downloaded!');
+        })
+        .catch(function() {
+          showToast('Export failed.');
+        })
+        .finally(function() {
+          document.body.classList.remove('exporting');
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        });
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    function init() {
+      loadCustomAssets();
+      document.getElementById('msg-input-name').value = state.msg.chatName;
+      document.getElementById('msg-input-status').value = state.msg.status;
+      document.getElementById('msg-input-unread').value = state.msg.unreadCount;
+      document.getElementById('msg-input-online').checked = state.msg.isOnline;
+      document.getElementById('msg-input-typing').checked = state.msg.isTyping;
+      document.getElementById('msg-input-receipt').value = state.msg.receiptText;
+      document.getElementById('fb-input-time').value = state.fb.timestamp;
+      syncThumbs();
+      renderCustomReactionSlots();
+      renderCustomMsgIconSlots();
+      renderCustomHeaderIconSlots();
+      renderCustomStatusIconSlots();
+      renderInlineReactPickerButtons();
+      renderMsgListEditor();
+      renderFbReactorsEditor();
+      renderPreview();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+
+</body></html>
