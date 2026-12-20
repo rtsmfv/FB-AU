@@ -115,6 +115,9 @@
 
       <!-- Theme & Export -->
       <div class="flex items-center gap-2">
+        <button id="btn-reset-all" type="button" onclick="resetAllData()" title="Reset all saved data to default" class="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-rose-500/20 hover:border-rose-500/40 text-xs font-medium text-slate-300 hover:text-rose-300 transition">
+          Reset
+        </button>
         <button id="btn-theme-toggle" type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-1.5 transition">
           <span id="theme-icon">☀️</span>
           <span id="theme-label" class="hidden sm:inline">Light Mode</span>
@@ -285,6 +288,17 @@
               <input type="checkbox" id="msg-input-typing" onchange="state.msg.isTyping = this.checked; renderPreview();" class="accent-blue-500">
               <span>Is typing</span>
             </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer col-span-2">
+              <input type="checkbox" id="msg-input-group" onchange="state.msg.isGroup = this.checked; renderGroupEditor(); syncSenderDropdown(); renderPreview();" class="accent-blue-500">
+              <span>Group Chat mode (show sender names)</span>
+            </label>
+          </div>
+          <div id="group-participants-section" class="hidden pt-2 border-t border-slate-700/60 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Participants</span>
+              <button type="button" onclick="addGroupParticipant()" class="px-2 py-0.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-white">+ Add Member</button>
+            </div>
+            <div id="group-participants-list" class="space-y-1.5 max-h-[160px] overflow-y-auto studio-scroll pr-1"></div>
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-400 mb-1">Receipt Status</label>
@@ -314,8 +328,11 @@
 
         <!-- Messages Reorder/Delete -->
         <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-3.5 space-y-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Messages List</h2>
-          <div id="msg-list-editor" class="space-y-1.5 max-h-[240px] overflow-y-auto studio-scroll pr-1"><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> hey are you free later?</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(0, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(0, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(1)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> forgot to ask earlier lol</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(1, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(1, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(2)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Them:</strong> yeah around 6 maybe, why?</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(2, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(2, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(3)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> coffee near the station?</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(3, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(3, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(4)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Them:</strong> bet, see you then</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(4, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(4, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(5)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Time:</strong> 5:42 PM</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(5, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(5, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(6)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-blue-400">Me:</strong> omw now!!</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(6, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(6, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(7)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div><div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs"><span class="truncate flex-1"><strong class="text-slate-300">Them:</strong> okay already inside by the window</span><div class="flex items-center gap-0.5 shrink-0"><button type="button" onclick="moveMsg(7, -1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↑</button><button type="button" onclick="moveMsg(7, 1)" class="px-1 text-slate-400 hover:bg-slate-700 rounded">↓</button><button type="button" onclick="deleteMsg(8)" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button></div></div></div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Messages List</h2>
+            <button type="button" onclick="clearAllMessages()" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Clear All</button>
+          </div>
+          <div id="msg-list-editor" class="space-y-1.5 max-h-[240px] overflow-y-auto studio-scroll pr-1"></div>
         </section>
       </div>
 
@@ -428,6 +445,7 @@
     // =========================================================================
     // CUSTOM ASSETS STATE (PERSISTED IN LOCALSTORAGE)
     // =========================================================================
+    var STORAGE_STATE = 'socmed_au_state_v1';
     var STORAGE_REACTIONS = 'socmed_au_reactions_v2';
     var STORAGE_MSG_ICONS = 'socmed_au_msgicons_v2';
     var STORAGE_HEADER_ICONS = 'socmed_au_headericons_v2';
@@ -437,13 +455,41 @@
     var customHeaderIcons = {};
     var customStatusIcons = {};
 
+    function saveAppState() {
+      safeSetStorage(STORAGE_STATE, JSON.stringify(state));
+    }
+
+    function loadAppState() {
+      var saved = safeGetStorage(STORAGE_STATE);
+      if (!saved) return;
+      try {
+        var parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.mode) state.mode = parsed.mode;
+          if (parsed.theme) state.theme = parsed.theme;
+          if (typeof parsed.msgIconMultiply === 'boolean') state.msgIconMultiply = parsed.msgIconMultiply;
+          if (parsed.iconSizes) state.iconSizes = parsed.iconSizes;
+          if (parsed.statusBar) state.statusBar = parsed.statusBar;
+          if (parsed.msg) {
+            state.msg = Object.assign(state.msg, parsed.msg);
+            if (!Array.isArray(state.msg.participants)) {
+              state.msg.participants = [
+                { id: 'p1', name: 'Alex', avatar: makeAvatar('AR', '#0F766E') },
+                { id: 'p2', name: 'Sam', avatar: makeAvatar('SL', '#6366F1') }
+              ];
+            }
+          }
+          if (parsed.fb) state.fb = Object.assign(state.fb, parsed.fb);
+        }
+      } catch (e) {}
+    }
+
+    function resetAllData() {
+      safeRemoveStorage(STORAGE_STATE);
+      location.reload();
+    }
+
     function loadCustomAssets() {
-      var r = safeGetStorage(STORAGE_REACTIONS);
-      if (r) {
-        try { customReactions = JSON.parse(r) || {}; } catch (e) { customReactions = {}; }
-      }
-      var m = safeGetStorage(STORAGE_MSG_ICONS);
-      if (m) {
         try { customMsgIcons = JSON.parse(m) || {}; } catch (e) { customMsgIcons = {}; }
       }
       var h = safeGetStorage(STORAGE_HEADER_ICONS);
@@ -663,7 +709,7 @@
       theme: 'light',
       msgIconMultiply: false,
       iconSizes: {
-        wifi: 20,
+        wifi: 12,
         battery: 13
       },
       statusBar: {
@@ -673,14 +719,19 @@
         battery: 84
       },
       msg: {
-        chatName: 'Name',
+        chatName: 'Alex Rivera',
         status: 'Active now',
         unreadCount: '3',
         isOnline: true,
         isTyping: false,
+        isGroup: false,
+        participants: [
+          { id: 'p1', name: 'Alex', avatar: makeAvatar('AR', '#0F766E') },
+          { id: 'p2', name: 'Sam', avatar: makeAvatar('SL', '#6366F1') }
+        ],
         receiptText: 'Delivered',
         composerText: '',
-        otherAvatar: makeAvatar('Aa', '#0F766E'),
+        otherAvatar: makeAvatar('AR', '#0F766E'),
         messages: [
           { id: 1, sender: 'me', text: 'hey are you free later?', reaction: '', reactionCount: '' },
           { id: 2, sender: 'me', text: 'forgot to ask earlier lol', reaction: '', reactionCount: '' },
@@ -693,7 +744,7 @@
         ]
       },
       fb: {
-        authorName: 'Name',
+        authorName: 'Jamie Santos',
         authorAvatar: makeAvatar('JS', '#3B5998'),
         showFollow: true,
         timestamp: '2h',
@@ -705,17 +756,17 @@
         shareCount: '12',
         showDrawer: false,
         reactionCounts: [
-          { type: 'haha', count: '1' },
-          { type: 'like', count: '1' },
-          { type: 'love', count: '1' },
-          { type: 'care', count: '1' },
-          { type: 'wow', count: '1' },
-          { type: 'sad', count: '1' }
+          { type: 'haha', count: '820' },
+          { type: 'like', count: '310' },
+          { type: 'love', count: '54' },
+          { type: 'care', count: '9' },
+          { type: 'wow', count: '5' },
+          { type: 'sad', count: '2' }
         ],
         reactors: [
-          { id: 1, name: 'Name', avatar: makeAvatar('MC', '#6366F1'), type: 'haha' },
-          { id: 2, name: 'Name', avatar: makeAvatar('LC', '#0EA5E9'), type: 'like' },
-          { id: 3, name: 'Name', avatar: makeAvatar('HR', '#F59E0B'), type: 'love' }
+          { id: 1, name: 'Maya Chen', avatar: makeAvatar('MC', '#6366F1'), type: 'haha' },
+          { id: 2, name: 'Lucas Cruz', avatar: makeAvatar('LC', '#0EA5E9'), type: 'like' },
+          { id: 3, name: 'Hannah Reyes', avatar: makeAvatar('HR', '#F59E0B'), type: 'love' }
         ]
       }
     };
@@ -1109,7 +1160,7 @@
         var receiptHtml = '';
         if (isMe && idx === lastMeIdx && state.msg.receiptText) {
           receiptHtml = '<div class="text-right mt-1 pr-0.5">' +
-            '<span contenteditable="true" onblur="state.msg.receiptText=this.innerText.trim();" class="editable-inline text-[11px]" style="color:' + textSub + ';">' + escapeHtml(state.msg.receiptText) + '</span>' +
+            '<span contenteditable="true" onblur="state.msg.receiptText=this.innerText.trim(); saveAppState();" class="editable-inline text-[11px]" style="color:' + textSub + ';">' + escapeHtml(state.msg.receiptText) + '</span>' +
             '</div>';
         }
 
@@ -1122,14 +1173,25 @@
             receiptHtml +
           '</div>';
         } else {
+          var member = null;
+          if (state.msg.isGroup && m.sender !== 'other') {
+            member = state.msg.participants.find(function(p) { return p.id === m.sender; });
+          }
+          var senderAvatar = member ? member.avatar : state.msg.otherAvatar;
+          var senderNameHtml = (state.msg.isGroup && !samePrev)
+            ? '<div class="text-[11px] font-medium mb-0.5 ml-3" style="color:' + textSub + ';">' + escapeHtml(member ? member.name : (state.msg.chatName || 'Member')) + '</div>'
+            : '';
           var avHtml = isLastInGroup
-            ? '<img src="' + state.msg.otherAvatar + '" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover" />'
+            ? '<img src="' + senderAvatar + '" alt="Avatar" class="w-[28px] h-[28px] rounded-full object-cover" />'
             : '';
           threadHtml += '<div class="flex items-end gap-2 ' + (m.reaction ? 'mb-3' : '') + '" style="margin-top:' + mt + ';">' +
             '<div class="w-[28px] h-[28px] shrink-0">' + avHtml + '</div>' +
-            '<div class="relative max-w-[76%]" ondblclick="openInlineReactPicker(event, ' + m.id + ')">' +
-              '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:' + receivedBg + '; color:' + receivedText + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.3;">' + escapeHtml(m.text) + '</div>' +
-              reactBadge +
+            '<div class="max-w-[76%] flex flex-col items-start">' +
+              senderNameHtml +
+              '<div class="relative" ondblclick="openInlineReactPicker(event, ' + m.id + ')">' +
+                '<div contenteditable="true" onblur="updateMsgText(' + m.id + ', this.innerText)" class="editable-inline px-3.5 py-[7px] break-words" style="background:' + receivedBg + '; color:' + receivedText + '; border-radius:' + radius + '; font-size:15.5px; line-height:1.3;">' + escapeHtml(m.text) + '</div>' +
+                reactBadge +
+              '</div>' +
             '</div>' +
           '</div>';
         }
@@ -1186,7 +1248,7 @@
             renderHeaderIcon('videocall', 23, accent) +
           '</div>' +
         '</div>' +
-        '<div class="px-3 py-3 min-h-[420px] flex flex-col justify-end">' + threadHtml + '</div>' +
+        '<div class="px-3 py-3 min-h-[420px] flex flex-col justify-start">' + threadHtml + '</div>' +
         '<div class="flex items-center gap-2 px-3 py-2.5">' +
           '<div id="msg-composer-left" class="flex items-center gap-2.5 shrink-0" style="color:' + accent + ';">' +
             composerLeftHtml +
@@ -1333,10 +1395,76 @@
     // =========================================================================
     // MESSAGE & REACTOR ACTIONS
     // =========================================================================
+    function renderGroupEditor() {
+      var section = document.getElementById('group-participants-section');
+      var list = document.getElementById('group-participants-list');
+      if (!section || !list) return;
+      section.classList.toggle('hidden', !state.msg.isGroup);
+      if (!state.msg.isGroup) return;
+      var html = '';
+      state.msg.participants.forEach(function(p, i) {
+        html += '<div class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs">' +
+          '<label class="cursor-pointer shrink-0" title="Upload member avatar">' +
+            '<img src="' + p.avatar + '" alt="P" class="w-6 h-6 rounded-full object-cover border border-slate-600" />' +
+            '<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, function(url) { state.msg.participants[' + i + '].avatar = url; renderGroupEditor(); renderPreview(); })" />' +
+          '</label>' +
+          '<input type="text" value="' + escapeHtml(p.name) + '" oninput="state.msg.participants[' + i + '].name = this.value; syncSenderDropdown(); renderPreview();" class="flex-1 min-w-0 px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-white" />' +
+          '<button type="button" onclick="removeGroupParticipant(\'' + p.id + '\')" class="px-1 text-rose-400 hover:bg-rose-500/20 rounded">✕</button>' +
+        '</div>';
+      });
+      list.innerHTML = html;
+    }
+
+    function addGroupParticipant() {
+      var idx = state.msg.participants.length + 1;
+      var colors = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#0EA5E9', '#8B5CF6'];
+      var bg = colors[idx % colors.length];
+      state.msg.participants.push({
+        id: 'p' + Date.now(),
+        name: 'Member ' + idx,
+        avatar: makeAvatar('M' + idx, bg)
+      });
+      renderGroupEditor();
+      syncSenderDropdown();
+      renderPreview();
+    }
+
+    function removeGroupParticipant(id) {
+      state.msg.participants = state.msg.participants.filter(function(p) { return p.id !== id; });
+      renderGroupEditor();
+      syncSenderDropdown();
+      renderPreview();
+    }
+
+    function syncSenderDropdown() {
+      var sel = document.getElementById('new-msg-sender');
+      if (!sel) return;
+      var cur = sel.value;
+      var html = '<option value="me">Me</option>';
+      if (state.msg.isGroup) {
+        state.msg.participants.forEach(function(p) {
+          html += '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name || 'Member') + '</option>';
+        });
+      } else {
+        html += '<option value="other">Them</option>';
+      }
+      html += '<option value="divider">Divider</option>';
+      sel.innerHTML = html;
+      if (cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;
+    }
+
+    function clearAllMessages() {
+      state.msg.messages = [];
+      renderMsgListEditor();
+      renderPreview();
+      showToast('All messages cleared.');
+    }
+
     function updateMsgText(id, text) {
       var m = state.msg.messages.find(function(x) { return x.id === id; });
       if (m) m.text = text;
       renderMsgListEditor();
+      saveAppState();
     }
 
     function updateMsgReactCount(id, val) {
@@ -1489,7 +1617,13 @@
       if (!el) return;
       var html = '';
       state.msg.messages.forEach(function(m, idx) {
-        var label = m.sender === 'me' ? 'Me' : (m.sender === 'divider' ? 'Time' : 'Them');
+        var label = 'Them';
+        if (m.sender === 'me') label = 'Me';
+        else if (m.sender === 'divider') label = 'Time';
+        else if (state.msg.isGroup) {
+          var mem = state.msg.participants.find(function(p) { return p.id === m.sender; });
+          if (mem) label = mem.name;
+        }
         var color = m.sender === 'me' ? 'text-blue-400' : 'text-slate-300';
         var reactCountControl = m.reaction
           ? '<input type="number" min="1" max="99" value="' + escapeHtml(m.reactionCount || '') + '" placeholder="#" title="Reaction count" oninput="updateMsgReactCount(' + m.id + ', this.value)" class="w-9 px-1 py-0.5 text-[10px] text-center bg-slate-950 border border-slate-700 rounded text-white" />'
@@ -1536,6 +1670,7 @@
       var frame = document.getElementById('capture-frame');
       if (!frame) return;
       frame.innerHTML = state.mode === 'msg' ? renderMessenger() : renderFacebook();
+      saveAppState();
     }
 
     function exportPNG() {
@@ -1551,22 +1686,36 @@
       btn.disabled = true;
       btn.innerHTML = '<span>Exporting...</span>';
 
-      html2canvas(target, { scale: 2, useCORS: true, backgroundColor: null, logging: false })
-        .then(function(canvas) {
-          var link = document.createElement('a');
-          link.download = 'socmed-au-' + state.mode + '-' + Date.now() + '.png';
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-          showToast('PNG downloaded!');
+      var bgColor = state.theme === 'dark' ? (state.mode === 'msg' ? '#000000' : '#18191A') : '#FFFFFF';
+
+      setTimeout(function() {
+        html2canvas(target, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: bgColor,
+          scrollX: 0,
+          scrollY: -window.scrollY,
+          logging: false
         })
-        .catch(function() {
-          showToast('Export failed.');
-        })
-        .finally(function() {
-          document.body.classList.remove('exporting');
-          btn.disabled = false;
-          btn.innerHTML = orig;
-        });
+          .then(function(canvas) {
+            var link = document.createElement('a');
+            link.download = 'socmed-au-' + state.mode + '-' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('PNG downloaded!');
+          })
+          .catch(function() {
+            showToast('Export failed.');
+          })
+          .finally(function() {
+            document.body.classList.remove('exporting');
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          });
+      }, 100);
     }
 
     // =========================================================================
@@ -1574,14 +1723,31 @@
     // =========================================================================
     function init() {
       loadCustomAssets();
+      loadAppState();
+      document.getElementById('input-sb-time').value = state.statusBar.time;
+      document.getElementById('input-sb-network').value = state.statusBar.network;
+      document.getElementById('input-sb-battery').value = state.statusBar.battery;
+      document.getElementById('toggle-statusbar').checked = state.statusBar.show;
+      document.getElementById('input-wifi-size').value = state.iconSizes.wifi;
+      document.getElementById('wifi-size-val').textContent = state.iconSizes.wifi + 'px';
+      document.getElementById('input-battery-size').value = state.iconSizes.battery;
+      document.getElementById('battery-size-val').textContent = state.iconSizes.battery + 'px';
       document.getElementById('msg-input-name').value = state.msg.chatName;
       document.getElementById('msg-input-status').value = state.msg.status;
       document.getElementById('msg-input-unread').value = state.msg.unreadCount;
       document.getElementById('msg-input-online').checked = state.msg.isOnline;
       document.getElementById('msg-input-typing').checked = state.msg.isTyping;
+      document.getElementById('msg-input-group').checked = !!state.msg.isGroup;
       document.getElementById('msg-input-receipt').value = state.msg.receiptText;
       document.getElementById('fb-input-time').value = state.fb.timestamp;
+      document.getElementById('fb-input-privacy').value = state.fb.privacy;
+      document.getElementById('fb-input-follow').checked = !!state.fb.showFollow;
+      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+      document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Dark Mode' : 'Light Mode';
+      setMode(state.mode);
       syncThumbs();
+      renderGroupEditor();
+      syncSenderDropdown();
       renderCustomReactionSlots();
       renderCustomMsgIconSlots();
       renderCustomHeaderIconSlots();
